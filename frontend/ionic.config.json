@@ -1,0 +1,7 @@
+{
+  "name": "deltacooper",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}

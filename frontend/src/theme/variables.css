@@ -1,0 +1,49 @@
+/* DELTACOOPER Theme */
+
+:root {
+  --deltacooper-primary: #00a35b;
+  --deltacooper-primary-dark: #007a43;
+  --deltacooper-primary-light: #3cc483;
+  --deltacooper-gray: #6d6e71;
+  --deltacooper-gray-light: #f2f2f2;
+  --deltacooper-white: #ffffff;
+
+  --ion-color-primary: #00a35b;
+  --ion-color-primary-rgb: 0, 163, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #007a43;
+  --ion-color-primary-tint: #3cc483;
+
+  --ion-color-secondary: #6d6e71;
+  --ion-color-secondary-rgb: 109, 110, 113;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #58595b;
+  --ion-color-secondary-tint: #a7a9ac;
+
+  --ion-color-danger: #eb445a;
+  --ion-color-danger-rgb: 235, 68, 90;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #cf3c4f;
+  --ion-color-danger-tint: #ed576b;
+
+  --ion-background-color: #f2f2f2;
+  --ion-background-color-rgb: 242, 242, 242;
+
+  --ion-text-color: #333333;
+  --ion-text-color-rgb: 51, 51, 51;
+
+  --ion-font-family: 'Segoe UI', 'Roboto', sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  body {
+    color-scheme: light;
+    --ion-background-color: #f2f2f2;
+    --ion-text-color: #333333;
+  }
+}
