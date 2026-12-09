@@ -1,5 +1,6 @@
 import { pool } from '../config/database.js';
-import { CBO_PADRAO, obterCboPorCargo } from './parametroRepository.js';
+import { obterCboPorCargo } from './parametroRepository.js';
+import { garantirCargosDeltacooper } from '../../../shared/src/cargosDeltacooper.js';
 
 let inicializado = false;
 
@@ -111,33 +112,8 @@ export async function garantirTabelasTaxas() {
       `);
     }
 
-    const [[{ totalCargos }]] = await pool.query(`SELECT COUNT(*) as totalCargos FROM cargos_referencia`);
-    if (totalCargos === 0) {
-      await pool.query(`
-        INSERT INTO cargos_referencia (cooperativa, cargo, cbo, ordem) VALUES
-        ('DELTACOOPER', 'AUXILIAR DE ENFERMAGEM', '3222-30', 1),
-        ('DELTACOOPER', 'AUXILIAR DE FARMACIA', '5211-30', 2),
-        ('DELTACOOPER', 'CLINICO GERAL', '2251-25', 3),
-        ('DELTACOOPER', 'CUIDADOR', '5162-10', 4),
-        ('DELTACOOPER', 'CUIDADOR DE IDOSOS', '5162-10', 5),
-        ('DELTACOOPER', 'ENFERMEIRO(A)', '2235-05', 6),
-        ('DELTACOOPER', 'ENFERMEIRO(A) ADMINSTRATIVO', '2235-05', 7),
-        ('DELTACOOPER', 'ENFERMEIRO VISITADOR', '2235-05', 8),
-        ('DELTACOOPER', 'FISIOTERAPEUTA', '2236-05', 9),
-        ('DELTACOOPER', 'FONOAUDIOLOGO', '2238-10', 10),
-        ('DELTACOOPER', 'INSTRUMENTADOR CIRURGICO', '3222-25', 11),
-        ('DELTACOOPER', 'MAQUEIRO', '5152-25', 12),
-        ('DELTACOOPER', 'NUTRICIONISTA', '2237-10', 13),
-        ('DELTACOOPER', 'PSICOLOGO', '2515-10', 14),
-        ('DELTACOOPER', 'TECNICO DE ENFERMAGEM', '3222-05', 15),
-        ('DELTACOOPER', 'TECNICO NUTRICAO', '3252-10', 16),
-        ('DELTACOOPER', 'TERAPEUTA OCUPACIONAL', '2239-05', 17),
-        ('DELTACOOPER', 'AUXILIAR DE METODOS GRAFICOS', '3241-15', 18),
-        ('DELTACOOPER', 'TECNOLOGO OFTALMICO', '3223-05', 19),
-        ('DELTACOOPER', 'TECNICO DE ENFERMAGEM - NOTURNO', '3222-05', 20)
-        ON DUPLICATE KEY UPDATE cbo = VALUES(cbo), ordem = VALUES(ordem)
-      `);
-    }
+    // Cargos e Funções: lista oficial da DELTACOOPER (troca os cargos de saúde herdados do ATESA)
+    await garantirCargosDeltacooper(pool);
 
     inicializado = true;
   } catch (e) {

@@ -1,4 +1,5 @@
 import { apiGet, apiPatch, apiPost, apiPut, apiDelete } from './httpClient';
+import { USA_ESCALAS } from '../config/regrasDeltacooper';
 
 export type TipoUsuario =
   | 'administrador'
@@ -15,7 +16,7 @@ export type TipoUsuario =
   | 'escalista'
   | 'cooperado';
 
-export const TIPOS_USUARIO: { valor: TipoUsuario; rotulo: string }[] = [
+const TODOS_TIPOS_USUARIO: { valor: TipoUsuario; rotulo: string }[] = [
   { valor: 'administrador', rotulo: 'Administrador' },
   { valor: 'consultor', rotulo: 'Consultor' },
   { valor: 'executivo_contas', rotulo: 'Executivo de Contas' },
@@ -30,8 +31,11 @@ export const TIPOS_USUARIO: { valor: TipoUsuario; rotulo: string }[] = [
   { valor: 'escalista', rotulo: 'Escalista (somente Escalas)' },
 ];
 
+/** Tipos oferecidos no cadastro. A DELTACOOPER não usa o tipo Escalista (não há Escalas). */
+export const TIPOS_USUARIO = TODOS_TIPOS_USUARIO.filter((t) => USA_ESCALAS || t.valor !== 'escalista');
+
 export function rotuloTipoUsuario(tipo: TipoUsuario): string {
-  return TIPOS_USUARIO.find((t) => t.valor === tipo)?.rotulo ?? tipo;
+  return TODOS_TIPOS_USUARIO.find((t) => t.valor === tipo)?.rotulo ?? tipo;
 }
 
 export interface Usuario {

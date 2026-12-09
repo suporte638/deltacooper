@@ -991,7 +991,7 @@ const SuporteAdesao: React.FC = () => {
                                 '02. Possui disponibilidade para escalas flexíveis e plantões aos finais de semana?',
                                 '03. Compreende a diferença jurídica entre relação cooperativa e regime CLT?',
                                 '04. Exerce outra atividade profissional com registro em carteira ou vínculo público?',
-                                '05. Possui inscrição ativa e regular junto ao respectivo conselho de classe profissional?',
+                                '05. Possui inscrição em conselho de classe profissional? (opcional — COREN não exigido)',
                                 '06. Possui capacitação técnica e treinamentos em dia para a área de atuação pretendida?',
                                 '07. Está ciente de que a remuneração é proporcional à sua produção cooperativa?',
                                 '08. Já participou de assembleias gerais cooperativistas em outras entidades?',

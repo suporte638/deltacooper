@@ -1,20 +1,16 @@
 import { pool } from '../config/database.js';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR, formatarMatricula } from '../../../shared/src/regrasDeltacooper.js';
 import { dataLocalISO } from '../../../shared/src/datas.js';
 import { emitirConviteCooperado } from '../../../shared/src/tokensCooperado.js';
 
 // ── Geração de matrícula ─────────────────────────────────────────────────────
 
-/** Gera próxima matrícula sequencial numérica (padrão 34638, 34639...). */
+/** Gera próxima matrícula sequencial de quatro dígitos (DELTACOOPER: 0001, 0002...). */
 export async function gerarProximaMatricula(conexao = pool) {
   const [[row]] = await conexao.query(
     `SELECT MAX(CAST(matricula AS UNSIGNED)) AS maxMatricula FROM ra_candidatos WHERE matricula REGEXP '^[0-9]+$'`
   );
-  const base = 34638;
-  const maior = Number(row?.maxMatricula) || 0;
-  if (maior < base) {
-    return String(base);
-  }
-  return String(maior + 1);
+  return formatarMatricula((Number(row?.maxMatricula) || 0) + 1);
 }
 
 // ── Candidatos ───────────────────────────────────────────────────────────────
@@ -990,8 +986,8 @@ export async function inserirAlocacao({ candidatoId, vagaId, unidadeId, empresaI
     await pool.query(
       `INSERT IGNORE INTO ra_descontos 
        (candidato_id, inss_percentual, seguro_vida_percentual, quota_parte_valor, quota_parcelada, quota_total_cotas, quota_cotas_pagas, rateio_percentual)
-       VALUES (?, 20.00, 4.15, 10.00, 1, 5, 0, 3.00)`,
-      [candidatoId]
+       VALUES (?, 20.00, ?, ?, 1, ?, 0, 3.00)`,
+      [candidatoId, SEGURO_VIDA_VALOR, QUOTA_PARTE.demais, QUOTA_PARTE.parcelas]
     );
   } catch (err) {
     console.error('Erro ao inicializar descontos padrão:', err);

@@ -12,6 +12,7 @@ import {
 } from '../repositories/usuariosRepository.js';
 import { validarCpf } from '../utils/validarCpf.js';
 import { exigirPermissao, temPermissao } from '../../../shared/src/permissoes.js';
+import { USA_ESCALAS } from '../../../shared/src/regrasDeltacooper.js';
 
 const TIPOS_VALIDOS = [
   'administrador',
@@ -25,7 +26,8 @@ const TIPOS_VALIDOS = [
   'faturamento',
   'financeiro',
   'suporte',
-  'escalista',
+  // A DELTACOOPER não usa o tipo Escalista (sem Escalas)
+  ...(USA_ESCALAS ? ['escalista'] : []),
 ];
 
 const router = Router();

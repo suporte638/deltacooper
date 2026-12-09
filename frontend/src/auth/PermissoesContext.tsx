@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { obterPermissoesEfetivas, MapaPermissoes } from '../api/gruposApi';
 import { useAuth } from './AuthContext';
 import { permitido } from './regrasPermissao';
+import { USA_ESCALAS } from '../config/regrasDeltacooper';
 
 // Funcionalidades e sub-itens existentes no sistema
 export const FUNCIONALIDADES = [
@@ -119,7 +120,8 @@ export const FUNCIONALIDADES = [
       { id: 'monitoramento.observacoes', label: 'Inserir observações em apontamentos' },
       { id: 'monitoramento.logs', label: 'Consultar logs de auditoria' },
       { id: 'monitoramento.jornadas', label: 'Conferência de jornadas (aba Jornadas)' },
-      { id: 'monitoramento.escalas', label: 'Escalas de plantão: lançar escalas, cadastrar pacientes e conferir horas' },
+      // DELTACOOPER não usa Escalas: o item não aparece em Permissões e Grupos
+      ...(USA_ESCALAS ? [{ id: 'monitoramento.escalas', label: 'Escalas de plantão: lançar escalas, cadastrar pacientes e conferir horas' }] : []),
       { id: 'monitoramento.faturamento', label: 'Faturamento: produtividade, processos, comissões, notas fiscais e cobranças' },
     ],
   },

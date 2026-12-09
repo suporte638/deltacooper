@@ -12,7 +12,7 @@ interface CboSelectProps {
 export const CboSelect: React.FC<CboSelectProps> = ({
   value = '',
   onChange,
-  placeholder = 'Buscar por código (ex: 3222-05) ou ocupação (ex: Técnico de enfermagem)...',
+  placeholder = 'Buscar por código (ex: 4141-40) ou ocupação (ex: Auxiliar de logística)...',
   disabled = false,
   style,
 }) => {
@@ -57,7 +57,7 @@ export const CboSelect: React.FC<CboSelectProps> = ({
   }, [value]);
 
   // Lista de categorias únicas para filtros rápidos
-  const categorias = ['todos', 'Enfermagem', 'Medicina', 'Fisioterapia', 'Cuidados & Apoio', 'Técnicos em Saúde', 'Administrativo', 'Gestão'];
+  const categorias = ['todos', 'Logística (DELTACOOPER)', 'Transporte', 'Administrativo', 'Gestão'];
 
   // Resultados filtrados
   const resultados = buscarCbos(busca.includes(' - ') ? busca.split(' - ')[0] : busca, 100).filter(item => {

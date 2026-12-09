@@ -28,6 +28,7 @@ import {
   IconCheck, IconChevronDown, IconChevronUp,
   IconCreditCard, IconLock, IconEyeOff, IconFingerprint
 } from '../components/Icons';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR, TEXTO_QUOTA_PARTE, TEXTO_QUOTA_CURTO, fmtBRL } from '../config/regrasDeltacooper';
 
 // ── Lista de Documentos da Aba 4 ──────────────────────────────────────────────
 const CARDS_DOCUMENTOS: {
@@ -2317,11 +2318,13 @@ export const PortalCooperado: React.FC = () => {
                             </div>
                           </div>
                           <div>
-                            <label style={labelStyle}>Órgão de Classe / Registro</label>
+                            <label style={labelStyle}>Órgão de Classe / Registro (opcional)</label>
                             <div style={{ display: 'flex', gap: 6 }}>
-                              <input style={{ ...inputStyle, flex: 1 }} placeholder="Ex: COREN" value={ds.orgaos_classe || ''} onChange={e => setDs(p => ({ ...p, orgaos_classe: e.target.value }))} />
-                              <input style={{ ...inputStyle, flex: 2 }} placeholder="Nº Inscrição" value={ds.numero_classe || ''} onChange={e => setDs(p => ({ ...p, numero_classe: e.target.value }))} />
+                              <input style={{ ...inputStyle, flex: 1 }} placeholder="Opcional" value={ds.orgaos_classe || ''} onChange={e => setDs(p => ({ ...p, orgaos_classe: e.target.value }))} />
+                              <input style={{ ...inputStyle, flex: 2 }} placeholder="Nº Inscrição (opcional)" value={ds.numero_classe || ''} onChange={e => setDs(p => ({ ...p, numero_classe: e.target.value }))} />
                             </div>
+                            {/* DELTACOOPER (QA 2026-12-09): registro no COREN não é exigido na adesão */}
+                            <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>Registro no COREN não é exigido para a adesão à DELTACOOPER.</div>
                           </div>
                         </div>
 
@@ -2607,7 +2610,7 @@ export const PortalCooperado: React.FC = () => {
                             { id: 'item3', texto: '3. Que tenho ciência que as Assembléias Gerais têm competência para decidir sobre todos os interesses da cooperativa, respeitados os limites da lei e do Estatuto Social:' },
                             { id: 'item4', texto: '4. Que tenho ciência da obrigatoriedade de participação nas Assembléias Gerais:' },
                             { id: 'item5', texto: '5. Que tenho ciência do desconto de 3% (três por cento) em minha remuneração, referente a rateio de custos da cooperativa:' },
-                            { id: 'item6', texto: '6. Que efetuarei a integralização da quota parte, no valor de R$ 50,00 (cinquenta reais), em 05 parcelas:' },
+                            { id: 'item6', texto: `6. Que efetuarei a integralização da quota parte, no valor de ${TEXTO_QUOTA_PARTE}:` },
                             { id: 'item7', texto: '7. Que tenho ciência que o Seguro de Vida em grupo é obrigatório, conforme aprovação da Assembléia Geral Ordinária:' },
                             { id: 'item8', texto: '8. Que a devolução de quotas partes só poderão ser solicitadas caso o associado venha a se desligar da Cooperativa:' },
                             { id: 'item9', texto: '9. Que a restituição das quotas partes se dará após solicitação, por escrito, e aprovação pela Assembléia Geral Ordinária do Balanço e Contas do Exercício em que o desligamento tenha ocorrido:' },
@@ -2802,7 +2805,8 @@ export const PortalCooperado: React.FC = () => {
                           </div>
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                             {[
-                              { key: 'desconto_quota', label: 'Quota parte R$ 50,00, sendo 05 parcelas de R$ 10,00 (conforme Estatuto Social)' },
+                              { key: 'desconto_seguro', label: `${fmtBRL(SEGURO_VIDA_VALOR)} Seguro de Vida em Grupo – (De 18 a 65 anos)` },
+                              { key: 'desconto_quota', label: `Quota parte ${TEXTO_QUOTA_PARTE} (conforme Estatuto Social)` },
                               { key: 'desconto_rateio', label: '3% (três por cento) para cobertura de rateio de custos da Cooperativa (conforme aprovado em Assembleia)' },
                               { key: 'desconto_inss', label: 'Recolhimento de INSS de 20% (vinte por cento) sobre a produtividade (conforme Ato Declaratório nº 05/2015)' },
                             ].map((d) => (
@@ -3239,7 +3243,7 @@ export const PortalCooperado: React.FC = () => {
                               <div><strong>Agência:</strong> {db.agencia || '—'}</div>
                               <div><strong>Conta:</strong> {db.conta || '—'}-{db.digito || ''} ({db.tipo_conta || 'Corrente'})</div>
                               <div><strong>Chave PIX:</strong> {db.chave_pix ? `${db.chave_pix} (${db.tipo_pix?.toUpperCase()})` : '—'}</div>
-                              <div><strong>Quota-Parte:</strong> 50 quotas (R$ 50,00 em 5x R$ 10,00)</div>
+                              <div><strong>Quota-Parte:</strong> {QUOTA_PARTE.total} quotas ({fmtBRL(QUOTA_PARTE.total)} em {TEXTO_QUOTA_CURTO})</div>
                             </div>
                           </div>
 
@@ -3250,7 +3254,7 @@ export const PortalCooperado: React.FC = () => {
                               <div>• <strong>Palestra Cooperativista:</strong> {dadosAdesaoJson.palestraAta?.concorda ? `✓ Assistida (${dadosAdesaoJson.palestraAta?.formato || 'Online'}) e Ata Aceita` : '⚠️ Pendente'}</div>
                               <div>• <strong>Declaração Estatutária (Pág. 6):</strong> {isSecaoConcluida(5) ? '✓ 10 itens respondidos' : '⚠️ Pendente de preenchimento completo'}</div>
                               <div>• <strong>Questionário dos Associados (Pág. 7):</strong> {isSecaoConcluida(6) ? `✓ 12 perguntas respondidas (Papel: ${dadosAdesaoJson.questionario?.q1?.toUpperCase() || 'Associado'})` : '⚠️ Pendente de resposta'}</div>
-                              <div>• <strong>Descontos Estatutários:</strong> {dadosAdesaoJson.autorizacoes?.concorda_descontos ? '✓ Autorizados (Quota-Parte, Rateio 3%, INSS 20%)' : '⚠️ Pendente'}</div>
+                              <div>• <strong>Descontos Estatutários:</strong> {dadosAdesaoJson.autorizacoes?.concorda_descontos ? `✓ Autorizados (Seguro de Vida ${fmtBRL(SEGURO_VIDA_VALOR)}, Quota-Parte ${fmtBRL(QUOTA_PARTE.total)}, Rateio 3%, INSS 20%)` : '⚠️ Pendente'}</div>
                               <div>• <strong>Termo de Adesão ao Contrato:</strong> {dadosAdesaoJson.termoAdesaoContrato?.concorda ? '✓ Aceito formalmente' : '⚠️ Pendente'}</div>
                               <div>• <strong>Confidencialidade & Sigilo (Art. 154 CP):</strong> {dadosAdesaoJson.termoConfidencialidade?.concorda ? '✓ Assinado e Ciente' : '⚠️ Pendente'}</div>
                               <div>• <strong>Consentimento LGPD (Lei 13.709):</strong> {dadosAdesaoJson.termoLgpd?.concorda ? '✓ Consentimento Expresso Concedido' : '⚠️ Pendente'}</div>

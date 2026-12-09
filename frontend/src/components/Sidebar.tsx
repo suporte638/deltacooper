@@ -8,6 +8,7 @@ import { relatoriosPermitidos } from '../auth/acessoRelatorios';
 import { calcularAcessoEscalas } from '../auth/acessoEscalas';
 import { getAppName, getLogoPath } from '../theme/applyTheme';
 import './Sidebar.css';
+import { USA_ESCALAS } from '../config/regrasDeltacooper';
 
 interface MenuItem {
   label: string;
@@ -375,13 +376,14 @@ const Sidebar: React.FC<Props> = ({ collapsed, onToggle }) => {
         return [
           ...(ehSuporteOuAdmin ? [
             { path: '/dashboard/usuarios/geolocalizacao', label: 'Cad. de Geolocalização', titulo: 'Cadastro de Geolocalização', icone: <IconPin /> },
-            { path: '/dashboard/usuarios/escalistas', label: 'Escalistas e Clientes', titulo: 'Escalistas e os clientes que cada uma atende', icone: <IconCalendarSm /> },
+            // Escalistas e Clientes: só onde há Escalas (a DELTACOOPER não usa)
+            ...(USA_ESCALAS ? [{ path: '/dashboard/usuarios/escalistas', label: 'Escalistas e Clientes', titulo: 'Escalistas e os clientes que cada uma atende', icone: <IconCalendarSm /> }] : []),
           ] : []),
           ...(permissoesNoSubmenu ? [{ path: '/dashboard/permissoes', label: 'Permissões e Grupos', titulo: 'Permissões e Grupos', icone: <IconShieldSm /> }] : []),
         ];
       case '/dashboard/monitoramento':
         // Escalas (lançamento, pacientes/locais e histórico de substituições) ficam no Monitoramento
-        return temPermissao('monitoramento.escalas')
+        return USA_ESCALAS && temPermissao('monitoramento.escalas')
           ? [{ path: '/dashboard/monitoramento/escalas', label: 'Escalas', titulo: 'Escalas de plantão', icone: <IconCalendarSm /> }]
           : [];
       case '/dashboard/supervisao':

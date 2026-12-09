@@ -1,4 +1,5 @@
 import { pool } from '../config/database.js';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR } from '../../../shared/src/regrasDeltacooper.js';
 
 // ── Dados Sensíveis ───────────────────────────────────────────────────────────
 
@@ -195,11 +196,12 @@ export async function obterDescontos(candidatoId) {
     return {
       candidato_id: Number(candidatoId),
       inss_percentual: 20.00,
-      seguro_vida_percentual: 4.15,
+      seguro_vida_percentual: SEGURO_VIDA_VALOR,
       rateio_percentual: 3.00,
-      quota_parte_valor: 10.00,
+      quota_parte_valor: QUOTA_PARTE.demais,
+      quota_primeira_parcela: QUOTA_PARTE.primeira,
       quota_parcelada: 1,
-      quota_total_cotas: 5,
+      quota_total_cotas: QUOTA_PARTE.parcelas,
       quota_cotas_pagas: 0,
       outras_descricao: null,
       outras_valor: 0,
@@ -215,8 +217,10 @@ export async function obterDescontos(candidatoId) {
   const inss = (Number(row.inss_percentual) === 0 || row.inss_percentual === null)
     ? 20.00
     : Number(row.inss_percentual);
-  const quotaTotal = (row.quota_total_cotas === null || Number(row.quota_total_cotas) === 10) ? 5 : Number(row.quota_total_cotas);
-  const quotaValor = (Number(row.quota_parte_valor) === 0 || Number(row.quota_parte_valor) === 1000) ? 10.00 : Number(row.quota_parte_valor);
+  // Quota-parte DELTACOOPER: R$ 151,00 em 10 parcelas (1ª R$ 16,00 + 9x R$ 15,00); converte o padrão herdado do ATESA (5x R$ 10,00)
+  const legado = Number(row.quota_parte_valor) === 10 && [5, 10].includes(Number(row.quota_total_cotas));
+  const quotaTotal = (row.quota_total_cotas === null || legado) ? QUOTA_PARTE.parcelas : Number(row.quota_total_cotas);
+  const quotaValor = (Number(row.quota_parte_valor) === 0 || Number(row.quota_parte_valor) === 1000 || legado) ? QUOTA_PARTE.demais : Number(row.quota_parte_valor);
 
   return {
     ...row,
@@ -224,6 +228,7 @@ export async function obterDescontos(candidatoId) {
     seguro_vida_percentual: seguro,
     rateio_percentual: rateio,
     quota_parte_valor: quotaValor,
+    quota_primeira_parcela: QUOTA_PARTE.primeira,
     quota_parcelada: 1,
     quota_total_cotas: quotaTotal,
   };

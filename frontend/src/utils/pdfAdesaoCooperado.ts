@@ -1,5 +1,6 @@
 import { SuporteCooperadoDetalhe } from '../api/raApi';
 import { formatarCPF, formatarDataBR, formatarDataHora } from './formatters';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR, TEXTO_QUOTA_PARTE, fmtBRL } from '../config/regrasDeltacooper';
 
 // Mapeamento de títulos amigáveis para documentos
 const ROTULOS_DOCS: Record<string, string> = {
@@ -769,15 +770,9 @@ export async function gerarPdfAdesaoCompleta(detalhe: SuporteCooperadoDetalhe) {
           <!-- Linha 8: Órgãos de Classe -->
           <tr>
             <td colspan="6">
-              <span class="rotulo-campo">POSSUI CERTIFICAÇÃO NESTES ÓRGÃOS?</span>
+              <span class="rotulo-campo">ÓRGÃO DE CLASSE / REGISTRO (OPCIONAL — REGISTRO NO COREN NÃO EXIGIDO PELA DELTACOOPER)</span>
               <div class="valor-campo">
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('COREN'))} COREN
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('CRF'))} CRF
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('CREFITO'))} CREFITO
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('CRP'))} CRP
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('CRFA'))} CRFA
-                ${chk((ds.orgaos_classe || '').toUpperCase().includes('CRN'))} CRN
-                &nbsp;&nbsp;&nbsp;Classe: <strong>${ds.orgaos_classe ? `${ds.orgaos_classe} nº ${ds.numero_classe || ''}` : '______________________'}</strong>
+                Classe: <strong>${ds.orgaos_classe ? `${ds.orgaos_classe} nº ${ds.numero_classe || ''}` : 'Não informado'}</strong>
               </div>
             </td>
           </tr>
@@ -1146,7 +1141,7 @@ export async function gerarPdfAdesaoCompleta(detalhe: SuporteCooperadoDetalhe) {
           USO DA COOPERATIVA — CONTROLE DA INTEGRALIZAÇÃO DA COTA PARTE
         </div>
         <div style="font-size: 8px; font-weight: 800; text-align: center; padding: 3px 0; border-bottom: 1px solid #000;">
-          VALOR DA QUOTA PARTE: 50 QUOTAS PARTES NO VALOR DE R$1,00, SENDO O TOTAL DE R$50,00
+          VALOR DA QUOTA PARTE: ${QUOTA_PARTE.total} QUOTAS PARTES NO VALOR DE R$1,00, SENDO O TOTAL DE ${fmtBRL(QUOTA_PARTE.total)} EM ${QUOTA_PARTE.parcelas} PARCELAS (1ª DE ${fmtBRL(QUOTA_PARTE.primeira)} E AS DEMAIS DE ${fmtBRL(QUOTA_PARTE.demais)})
         </div>
         <table style="width: 100%; border-collapse: collapse; font-size: 8px; margin-top: 2px;">
           <thead>
@@ -1169,19 +1164,19 @@ export async function gerarPdfAdesaoCompleta(detalhe: SuporteCooperadoDetalhe) {
               <td style="border: 1px solid #000; text-align: center;">${partesData.dia}</td>
               <td style="border: 1px solid #000; text-align: center;">${partesData.mes.slice(0, 3)}</td>
               <td style="border: 1px solid #000; text-align: center;">${partesData.ano}</td>
-              <td style="border: 1px solid #000; padding-left: 4px;">SUBSCRIÇÃO DE 50 QUOTAS-PARTES NO VALOR DE R$ 1,00 CADA</td>
-              <td style="border: 1px solid #000; text-align: center;">R$ 50,00</td>
+              <td style="border: 1px solid #000; padding-left: 4px;">SUBSCRIÇÃO DE ${QUOTA_PARTE.total} QUOTAS-PARTES NO VALOR DE R$ 1,00 CADA</td>
+              <td style="border: 1px solid #000; text-align: center;">${fmtBRL(QUOTA_PARTE.total)}</td>
               <td style="border: 1px solid #000; text-align: center;">—</td>
-              <td style="border: 1px solid #000; text-align: center;">R$ 50,00</td>
+              <td style="border: 1px solid #000; text-align: center;">${fmtBRL(QUOTA_PARTE.total)}</td>
             </tr>
             <tr>
               <td style="border: 1px solid #000; text-align: center;">${partesData.dia}</td>
               <td style="border: 1px solid #000; text-align: center;">${partesData.mes.slice(0, 3)}</td>
               <td style="border: 1px solid #000; text-align: center;">${partesData.ano}</td>
-              <td style="border: 1px solid #000; padding-left: 4px;">INTEGRALIZAÇÃO DE 50 QUOTAS-PARTES NO VALOR DE R$ 1,00 CADA</td>
-              <td style="border: 1px solid #000; text-align: center;">R$ 50,00</td>
-              <td style="border: 1px solid #000; text-align: center;">R$ 50,00</td>
-              <td style="border: 1px solid #000; text-align: center;">R$ 0,00</td>
+              <td style="border: 1px solid #000; padding-left: 4px;">INTEGRALIZAÇÃO DA 1ª PARCELA (DE ${QUOTA_PARTE.parcelas})</td>
+              <td style="border: 1px solid #000; text-align: center;">${fmtBRL(QUOTA_PARTE.total)}</td>
+              <td style="border: 1px solid #000; text-align: center;">${fmtBRL(QUOTA_PARTE.primeira)}</td>
+              <td style="border: 1px solid #000; text-align: center;">${fmtBRL(QUOTA_PARTE.total - QUOTA_PARTE.primeira)}</td>
             </tr>
           </tbody>
         </table>
@@ -1267,7 +1262,7 @@ export async function gerarPdfAdesaoCompleta(detalhe: SuporteCooperadoDetalhe) {
           ${chk(estat.item5 !== 'nao')} SIM &nbsp;&nbsp;&nbsp;&nbsp; ${chk(estat.item5 === 'nao')} NÃO
         </div>
         <div>
-          6. Que efetuarei a integralização da quota parte, no valor de R$ 50,00 (cinquenta reais), em 05 parcelas:<br/>
+          6. Que efetuarei a integralização da quota parte, no valor de ${TEXTO_QUOTA_PARTE}:<br/>
           ${chk(estat.item6 !== 'nao')} SIM &nbsp;&nbsp;&nbsp;&nbsp; ${chk(estat.item6 === 'nao')} NÃO
         </div>
         <div>
@@ -1382,8 +1377,8 @@ export async function gerarPdfAdesaoCompleta(detalhe: SuporteCooperadoDetalhe) {
       </div>
 
       <div style="font-size: 9px; line-height: 1.6; margin-bottom: 8px;">
-        ✓ R$ 4,15 Seguro de Vida em Grupo – (De 18 a 65 anos);<br/>
-        ✓ Quota parte R$ 50,00, sendo 05 parcelas de R$10,00 (conforme Estatuto Social);<br/>
+        ✓ ${fmtBRL(SEGURO_VIDA_VALOR)} Seguro de Vida em Grupo – (De 18 a 65 anos);<br/>
+        ✓ Quota parte ${TEXTO_QUOTA_PARTE} (conforme Estatuto Social);<br/>
         ✓ 3% (três por cento) para cobertura de rateio de custos da Cooperativa (conforme aprovado em Assembleia);<br/>
         ✓ Recolhimento de INSS de 20% (vinte por cento) sobre a produtividade, (conforme Ato Declaratório Interpretativo nº 05/2015);
       </div>

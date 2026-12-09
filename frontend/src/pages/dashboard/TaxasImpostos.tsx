@@ -9,6 +9,7 @@ import CustoPorFuncaoSimulator from '../../components/CustoPorFuncaoSimulator';
 import { useAuth } from '../../auth/AuthContext';
 import { calcularAcessoFaturamento } from '../../auth/acessoFaturamento';
 import PlanilhaFaturamentoTaxas from './taxas/PlanilhaFaturamentoTaxas';
+import { NOMES_CARGOS_DELTACOOPER } from '../../data/cargosDeltacooper';
 import MunicipiosNfse from './monitoramento/MunicipiosNfse';
 
 type Params = Record<string, number>;
@@ -101,7 +102,7 @@ const TaxasImpostos: React.FC = () => {
         if (p.inss_patronal === undefined) p.inss_patronal = 20.00;
         if (p.dar_pre === undefined) p.dar_pre = 8.33;
         if (p.salario_minimo_base === undefined) p.salario_minimo_base = 1621.00;
-        if (p.seguro_vida_valor === undefined) p.seguro_vida_valor = 4.12;
+        if (p.seguro_vida_valor === undefined) p.seguro_vida_valor = 4.15;
         if (p.rateio_percentual === undefined) p.rateio_percentual = 3.00;
         if (p.cota_parte_integracao === undefined) p.cota_parte_integracao = 10.00;
         if (p.inss_teto === undefined) p.inss_teto = 8475.55;
@@ -121,16 +122,7 @@ const TaxasImpostos: React.FC = () => {
           }
         }
         if (!c['DELTACOOPER'] || c['DELTACOOPER'].length === 0) {
-          c['DELTACOOPER'] = [
-            'AUXILIAR DE ENFERMAGEM',
-            'TÉCNICO DE ENFERMAGEM',
-            'ENFERMEIRO',
-            'CUIDADOR',
-            'FONOAUDIÓLOGO',
-            'FISIOTERAPEUTA',
-            'PSICÓLOGO',
-            'TERAPEUTA OCUPACIONAL',
-          ];
+          c['DELTACOOPER'] = [...NOMES_CARGOS_DELTACOOPER];
         }
         setCargos(c);
       }

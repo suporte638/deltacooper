@@ -24,6 +24,7 @@ import { useAcessoESocial } from '../../auth/acessoESocial';
 import { formatarCPF, formatarDataBR, formatarMoeda, dataHoje } from '../../utils/formatters';
 import { useToast } from '../../components/ToastContext';
 import { usePermissoes } from '../../auth/PermissoesContext';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR, TEXTO_QUOTA_PARTE, TEXTO_QUOTA_CURTO, fmtBRL } from '../../config/regrasDeltacooper';
 
 // ── Tipos locais ──────────────────────────────────────────────────────────────
 
@@ -369,8 +370,8 @@ function CascataAdesaoCooperado({
                 </span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8, fontSize: 12, background: '#fcfdfc', border: '1px solid #f0f4f0', borderRadius: 8, padding: '10px 12px' }}>
-                <div><span style={{ color: '#777' }}>Cota-Parte Social:</span> <strong style={{ color: '#2e7d32' }}>R$ 10,00 (Integralizada)</strong></div>
-                <div><span style={{ color: '#777' }}>Seguro de Vida:</span> <strong style={{ color: '#222' }}>R$ 4,12 / mês</strong></div>
+                <div><span style={{ color: '#777' }}>Cota-Parte Social:</span> <strong style={{ color: '#2e7d32' }}>{fmtBRL(QUOTA_PARTE.total)} em {TEXTO_QUOTA_CURTO}</strong></div>
+                <div><span style={{ color: '#777' }}>Seguro de Vida:</span> <strong style={{ color: '#222' }}>{fmtBRL(SEGURO_VIDA_VALOR)} / mês</strong></div>
                 <div><span style={{ color: '#777' }}>Taxa de Rateio:</span> <strong style={{ color: '#222' }}>3,00%</strong></div>
                 <div><span style={{ color: '#777' }}>INSS Cooperado:</span> <strong style={{ color: '#222' }}>20,00% (até teto)</strong></div>
               </div>
@@ -1245,8 +1246,8 @@ const Beneficios: React.FC = () => {
                       <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginTop: 6, fontSize: 12, color: '#555' }}>
                         <p className="painel-detalhe">CPF: {formatarCPF(c.cpf)}</p>
                         <p className="painel-detalhe">Cooperativa: {c.cooperativa || 'DELTACOOPER'}</p>
-                        <p className="painel-detalhe">Cota-Parte: R$ 10,00</p>
-                        <p className="painel-detalhe">Seguro: R$ 4,12</p>
+                        <p className="painel-detalhe">Cota-Parte: {fmtBRL(QUOTA_PARTE.total)} ({QUOTA_PARTE.parcelas}x)</p>
+                        <p className="painel-detalhe">Seguro: {fmtBRL(SEGURO_VIDA_VALOR)}</p>
                         {c.nota_avaliacao !== undefined && c.nota_avaliacao !== null && (
                           <p className="painel-detalhe" style={{ fontWeight: 700, color: Number(c.nota_avaliacao) >= 7 ? '#2e7d32' : '#c62828' }}>
                             Nota de Prova: {Number(c.nota_avaliacao).toFixed(1)}
@@ -1695,8 +1696,8 @@ const Beneficios: React.FC = () => {
           {/* Legenda de campos */}
           <div style={{ background: '#f5f5f5', borderRadius: 8, padding: '10px 16px', marginBottom: 16, display: 'flex', gap: 24, flexWrap: 'wrap', fontSize: 12, color: '#555' }}>
             <span><strong>Contribuição Previdenciária:</strong> percentual aplicado ao salário</span>
-            <span><strong>Seguro de vida:</strong> desconto mensal fixo</span>
-            <span><strong>Quota parte:</strong> cotas de entrada na cooperativa</span>
+            <span><strong>Seguro de vida:</strong> desconto mensal fixo de {fmtBRL(SEGURO_VIDA_VALOR)}</span>
+            <span><strong>Quota parte:</strong> {TEXTO_QUOTA_PARTE}</span>
             <span><strong>Rateio:</strong> percentual da sobra distribuída</span>
           </div>
 
@@ -1710,7 +1711,7 @@ const Beneficios: React.FC = () => {
                     <th style={thStyle}>Cooperado</th>
                     <th style={thStyle}>Matrícula</th>
                     <th style={{ ...thStyle, textAlign: 'center' }}>INSS (%)</th>
-                    <th style={{ ...thStyle, textAlign: 'center' }}>Seg. Vida (%)</th>
+                    <th style={{ ...thStyle, textAlign: 'center' }}>Seg. Vida (R$)</th>
                     <th style={{ ...thStyle, textAlign: 'center' }}>Quota Parte</th>
                     <th style={{ ...thStyle, textAlign: 'center' }}>Rateio (%)</th>
                     <th style={{ ...thStyle, textAlign: 'center' }}>Status</th>
@@ -1731,17 +1732,15 @@ const Beneficios: React.FC = () => {
                             : '20,00%'}
                         </td>
                         <td style={{ ...tdStyle, textAlign: 'center' }}>
-                          {d?.seguro_vida_percentual != null
-                            ? `${Number(d.seguro_vida_percentual).toFixed(2).replace('.', ',')}%`
-                            : '4,15%'}
+                          {fmtBRL(d?.seguro_vida_percentual != null ? Number(d.seguro_vida_percentual) : SEGURO_VIDA_VALOR)}
                         </td>
                         <td style={{ ...tdStyle, textAlign: 'center' }}>
                           {d?.quota_parte_valor != null
                             ? <>
-                              R$ {Number(d.quota_parte_valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                              {fmtBRL(QUOTA_PARTE.total)}
                               {d.quota_parcelada
                                 ? <div style={{ fontSize: 10, color: '#888' }}>
-                                  {d.quota_cotas_pagas ?? 0}/{d.quota_total_cotas ?? '?'} cotas
+                                  {TEXTO_QUOTA_CURTO} · {d.quota_cotas_pagas ?? 0}/{d.quota_total_cotas ?? QUOTA_PARTE.parcelas} pagas
                                 </div>
                                 : <div style={{ fontSize: 10, color: '#888' }}>Única</div>}
                             </>

@@ -34,6 +34,7 @@ import { relatoriosPermitidos } from '../../auth/acessoRelatorios';
 import { calcularAcessoEscalas } from '../../auth/acessoEscalas';
 // import Ocorrencias from './Ocorrencias'; // TODO: ativar quando módulo Ocorrências for priorizado
 import './DashboardLayout.css';
+import { USA_ESCALAS } from '../../config/regrasDeltacooper';
 
 /** Página inicial do dashboard de acordo com o perfil do usuário logado. */
 const PAGINA_INICIAL_POR_PERFIL: Record<string, string> = {
@@ -141,7 +142,7 @@ const DashboardLayout: React.FC = () => {
                 <Redirect to="/dashboard/usuarios/geolocalizacao" />
               </Route>
               <Route exact path="/dashboard/usuarios/escalistas">
-                {usuario.perfil === 'administrador' || usuario.perfil === 'suporte' ? <CadastroEscalistas /> : <Redirect to={paginaInicial} />}
+                {USA_ESCALAS && (usuario.perfil === 'administrador' || usuario.perfil === 'suporte') ? <CadastroEscalistas /> : <Redirect to={paginaInicial} />}
               </Route>
               <Route exact path="/dashboard/usuarios/suporte">
                 <Redirect to="/dashboard/beneficios/acompanhamento" />
@@ -188,7 +189,8 @@ const DashboardLayout: React.FC = () => {
               </Route>
               {/* Escalas (lançamento, pacientes/locais e histórico de substituições): submenu do Monitoramento */}
               <Route exact path="/dashboard/monitoramento/escalas">
-                {calcularAcessoEscalas(usuario.perfil, permissoes) ? <MonitoramentoEscalas />
+                {!USA_ESCALAS ? <Redirect to="/dashboard/monitoramento" />
+                  : calcularAcessoEscalas(usuario.perfil, permissoes) ? <MonitoramentoEscalas />
                   : paginaInicial === '/dashboard/monitoramento/escalas'
                     ? <div style={{ padding: 32, color: '#666' }}>Seu acesso às Escalas foi bloqueado em Permissões e Grupos. Contate o administrador.</div>
                     : <Redirect to={paginaInicial} />}

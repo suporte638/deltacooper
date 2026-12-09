@@ -12,6 +12,7 @@
 // confirmado (cobranças dos processos de faturamento do cooperado pagas). Exceções: só perfis
 // autorizados, com justificativa e auditoria. Inativos/bloqueados ficam "retidos" (valores preservados).
 import { pool } from '../config/database.js';
+import { QUOTA_PARTE } from '../../../shared/src/regrasDeltacooper.js';
 import {
   r2, erro, texto, numero, emTransacao, garantirEstruturaPagamentos, auditarFin, decodificarArquivo, salvarDocumento,
 } from './financeiroComum.js';
@@ -125,9 +126,16 @@ export async function previaLancamentos(competencia, conn = pool) {
         }
       }
       if (Number(d.quota_parte_valor) > 0) {
-        add({ ...base, chave: `cadastro:quota:${d.candidato_id}`, tipo: 'debito', categoria: 'quota_parte', descricao: 'Quota-parte',
-          valor: r2(d.quota_parte_valor), situacao: 'regra_pendente',
-          observacao: Number(d.quota_parcelada) ? `Parcelada (${d.quota_cotas_pagas}/${d.quota_total_cotas ?? '?'}): não está definido se o valor cadastrado é total ou por parcela.` : 'Não está definido quando a quota-parte é descontada.' });
+        // DELTACOOPER: R$ 151,00 em 10 parcelas — 1ª de R$ 16,00 e as demais de R$ 15,00 (valor cadastrado = demais parcelas)
+        const pagas = Number(d.quota_cotas_pagas || 0);
+        const total = Number(d.quota_total_cotas) || QUOTA_PARTE.parcelas;
+        if (!Number(d.quota_parcelada) || pagas < total) {
+          const valorParcela = Number(d.quota_parcelada) ? (pagas === 0 ? QUOTA_PARTE.primeira : Number(d.quota_parte_valor)) : Number(d.quota_parte_valor);
+          add({ ...base, chave: `cadastro:quota:${d.candidato_id}`, tipo: 'debito', categoria: 'quota_parte',
+            descricao: Number(d.quota_parcelada) ? `Quota-parte (parcela ${pagas + 1}/${total})` : 'Quota-parte',
+            valor: r2(valorParcela), situacao: 'requer_confirmacao',
+            observacao: Number(d.quota_parcelada) ? `Parcela ${pagas + 1} de ${total} (1ª ${QUOTA_PARTE.primeira.toFixed(2)}, demais ${QUOTA_PARTE.demais.toFixed(2)}). Confirme o desconto nesta competência.` : 'Confirme quando a quota-parte é descontada.' });
+        }
       }
       if (Number(d.outras_valor) > 0) {
         add({ ...base, chave: `cadastro:${competencia}:${d.candidato_id}:outras`, tipo: 'debito', categoria: 'desconto_fixo', descricao: d.outras_descricao || 'Outros descontos',

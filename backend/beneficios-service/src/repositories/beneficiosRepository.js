@@ -1,4 +1,5 @@
 import { pool } from '../config/database.js';
+import { QUOTA_PARTE, SEGURO_VIDA_VALOR, USA_ESCALAS, formatarMatricula } from '../../../shared/src/regrasDeltacooper.js';
 import { dataLocalISO } from '../../../shared/src/datas.js';
 import { enviarEmailRecuperacaoSenha, enviarEmail } from '../../../shared/src/email.js';
 import { revogarTokensCooperado } from '../../../shared/src/tokensCooperado.js';
@@ -428,11 +429,13 @@ async function inicializarColunas() {
       SET inss_percentual = 20.00
       WHERE inss_percentual = 0 OR inss_percentual IS NULL
     `);
+    // Quota-parte DELTACOOPER: R$ 151,00 em 10 parcelas (1ª R$ 16,00 + 9x R$ 15,00). Converte os padrões herdados do ATESA (5x R$ 10,00).
     await pool.query(`
       UPDATE ra_descontos
-      SET quota_parte_valor = 10.00, quota_parcelada = 1, quota_total_cotas = 5
-      WHERE quota_parte_valor = 0 OR quota_parte_valor IS NULL OR quota_total_cotas IS NULL OR quota_total_cotas = 10 OR quota_parte_valor = 1000.00
-    `);
+      SET quota_parte_valor = ?, quota_parcelada = 1, quota_total_cotas = ?
+      WHERE quota_parte_valor = 0 OR quota_parte_valor IS NULL OR quota_total_cotas IS NULL OR quota_parte_valor = 1000.00
+         OR (quota_parte_valor = 10.00 AND quota_total_cotas IN (5, 10))
+    `, [QUOTA_PARTE.demais, QUOTA_PARTE.parcelas]);
   } catch { }
 }
 inicializarColunas().catch(() => { });
@@ -942,11 +945,12 @@ export async function obterDescontos(candidatoId) {
     return {
       candidato_id: Number(candidatoId),
       inss_percentual: 20.00,
-      seguro_vida_percentual: 4.15,
+      seguro_vida_percentual: SEGURO_VIDA_VALOR,
       rateio_percentual: 3.00,
-      quota_parte_valor: 10.00,
+      quota_parte_valor: QUOTA_PARTE.demais,
+      quota_primeira_parcela: QUOTA_PARTE.primeira,
       quota_parcelada: 1,
-      quota_total_cotas: 5,
+      quota_total_cotas: QUOTA_PARTE.parcelas,
       quota_cotas_pagas: 0,
       outras_descricao: null,
       outras_valor: 0,
@@ -963,8 +967,9 @@ export async function obterDescontos(candidatoId) {
   const inss = (Number(row.inss_percentual) === 0 || row.inss_percentual === null)
     ? 20.00
     : Number(row.inss_percentual);
-  const quotaTotal = (row.quota_total_cotas === null || Number(row.quota_total_cotas) === 10) ? 5 : Number(row.quota_total_cotas);
-  const quotaValor = (Number(row.quota_parte_valor) === 0 || Number(row.quota_parte_valor) === 1000) ? 10.00 : Number(row.quota_parte_valor);
+  const legado = Number(row.quota_parte_valor) === 10 && [5, 10].includes(Number(row.quota_total_cotas));
+  const quotaTotal = (row.quota_total_cotas === null || legado) ? QUOTA_PARTE.parcelas : Number(row.quota_total_cotas);
+  const quotaValor = (Number(row.quota_parte_valor) === 0 || Number(row.quota_parte_valor) === 1000 || legado) ? QUOTA_PARTE.demais : Number(row.quota_parte_valor);
 
   return {
     ...row,
@@ -972,6 +977,7 @@ export async function obterDescontos(candidatoId) {
     seguro_vida_percentual: seguro,
     rateio_percentual: rateio,
     quota_parte_valor: quotaValor,
+    quota_primeira_parcela: QUOTA_PARTE.primeira,
     quota_parcelada: 1,
     quota_total_cotas: quotaTotal,
     outros_descontos: lerOutrosDescontos(row),
@@ -1280,18 +1286,13 @@ export async function processarFechamentoMensal(candidatoId, usuarioId, usuarioN
   };
 }
 
-// ── Geração de Matrícula Sequencial de Benefícios (Base: 34638) ───────────────
+// ── Geração de Matrícula Sequencial de Benefícios (DELTACOOPER: quatro dígitos, 0001, 0002...) ──
 
 export async function gerarProximaMatriculaBeneficios(conexao = pool) {
   const [[row]] = await conexao.query(
     `SELECT MAX(CAST(matricula AS UNSIGNED)) AS maxMatricula FROM ra_candidatos WHERE matricula REGEXP '^[0-9]+$'`
   );
-  const base = 34638;
-  const maior = Number(row?.maxMatricula) || 0;
-  if (maior < base) {
-    return String(base);
-  }
-  return String(maior + 1);
+  return formatarMatricula((Number(row?.maxMatricula) || 0) + 1);
 }
 
 export async function garantirMatriculaCooperado(candidatoId, conexao = pool) {
@@ -1812,7 +1813,8 @@ export async function sincronizarApontamentosEmMassa(candidatoId, batidas = [], 
 
       // Mesma regra do App, agora também no servidor: sem escala lançada não há início de jornada.
       // As demais batidas (refeição, pausa, saída) de uma jornada já iniciada são sempre aceitas.
-      if (b.tipoEvento === 'jornada_inicio' && escalas && escalas.length === 0) {
+      // DELTACOOPER não usa Escalas (QA 2026-12-09): o início de jornada não depende de escala cadastrada.
+      if (USA_ESCALAS && b.tipoEvento === 'jornada_inicio' && escalas && escalas.length === 0) {
         recusadas.push({
           tipoEvento: b.tipoEvento,
           timestampDispositivo: b.timestampDispositivo ?? null,
@@ -2180,7 +2182,7 @@ export async function autenticarCooperadoApp({ login, senha }) {
 
   const homologado100 = Boolean(
     (candidato.status === 1 || candidato.status === 2) &&
-    (prop?.status_adesao === 'homologado_100' || prop?.homologado_em || (candidato.matricula && Number(candidato.matricula) >= 34638))
+    (prop?.status_adesao === 'homologado_100' || prop?.homologado_em || (candidato.matricula && Number(candidato.matricula) > 0))
   );
 
   const senhaTrim = String(senha).trim();
@@ -2265,7 +2267,7 @@ export async function verificarStatusSenhaCooperado(identificador) {
 
   const homologado100 = Boolean(
     (cand.status === 1 || cand.status === 2) &&
-    (prop?.status_adesao === 'homologado_100' || prop?.homologado_em || (cand.matricula && Number(cand.matricula) >= 34638))
+    (prop?.status_adesao === 'homologado_100' || prop?.homologado_em || (cand.matricula && Number(cand.matricula) > 0))
   );
 
   const temSenhaDefinida = Boolean(cand.senha_hash && String(cand.senha_hash).length > 10);

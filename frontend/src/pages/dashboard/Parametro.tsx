@@ -1439,7 +1439,16 @@ ${rodape(pi + 2)}
               );
             })}
             {!carregando && empresasFiltradas.length === 0 && (
-              <div style={{ padding: 20, fontSize: 13, color: '#aaa', textAlign: 'center' }}>Nenhuma empresa encontrada.</div>
+              <div style={{ padding: 20, fontSize: 13, color: '#aaa', textAlign: 'center' }}>
+                Nenhuma empresa encontrada.
+                {/* Mesma regra do ATESA: a empresa só chega ao Parâmetro depois do "Negócio fechado" no Painel Executivo */}
+                {empresas.length === 0 && !busca && !filtroStatus && (
+                  <div style={{ marginTop: 8, fontSize: 12, color: '#888', lineHeight: 1.5 }}>
+                    A empresa aparece aqui (com o status do cadastro, ex.: Primeiro Contato) depois que o executivo
+                    registra o contato com <strong>Negócio fechado</strong> no Painel Executivo.
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -1962,7 +1971,7 @@ ${rodape(pi + 2)}
           <div className="form-row">
             <div className="form-field" style={{ flex: 2 }}>
               <label>Cargo / Função *</label>
-              <input className="form-input" value={formVaga.cargo} onChange={(e) => setFormVaga((p) => ({ ...p, cargo: e.target.value }))} placeholder="Ex: Técnico de Enfermagem" />
+              <input className="form-input" value={formVaga.cargo} onChange={(e) => setFormVaga((p) => ({ ...p, cargo: e.target.value }))} placeholder="Ex: Auxiliar de Logística" />
             </div>
             <div className="form-field" style={{ flex: 1 }}>
               <label>CBO</label>

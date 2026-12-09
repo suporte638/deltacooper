@@ -610,7 +610,7 @@ ${opts.institucional ? `<!-- ══ PÁGINA 3: INSTITUCIONAL ══ -->
     ${(opts.institucional_profissionais || opts.institucional_vantagens) ? `<div style="display:flex;gap:24px;margin-top:20px">
       ${opts.institucional_profissionais ? `<div style="flex:1;border:1px solid #007a43;border-radius:6px;padding:12px">
         <div style="font-weight:700;color:#007a43;font-size:12px;margin-bottom:8px;text-align:center">Nossos Profissionais</div>
-        <ul style="padding-left:16px;font-size:10.5px;line-height:1.8"><li>Enfermeiros</li><li>Auxiliar de Enfermagem</li><li>Técnico de Enfermagem</li><li>Cuidadores</li><li>Fonoaudiólogos</li><li>Fisioterapeutas</li><li>Psicólogos</li><li>Terapeuta Ocupacional</li><li>Etc.</li></ul>
+        <ul style="padding-left:16px;font-size:10.5px;line-height:1.8"><li>Auxiliares de Logística e Expedição</li><li>Estoquistas e Almoxarifes</li><li>Conferentes de Mercadoria e de Carga</li><li>Ajudantes e Carregadores</li><li>Operadores de Empilhadeira</li><li>Embaladores</li><li>Motoristas e Motociclistas</li><li>Supervisores de Logística</li><li>Etc.</li></ul>
       </div>` : ''}
       ${opts.institucional_vantagens ? `<div style="flex:1;border:1px solid #00a35b;border-radius:6px;padding:12px;background:#f9fdf9">
         <div style="font-weight:700;color:#007a43;font-size:12px;margin-bottom:8px;text-align:center">Nossas Vantagens</div>
@@ -1301,7 +1301,7 @@ const PainelExecutivo: React.FC = () => {
       cofins_rc: parametros.cofins_percentual ?? 3.00,
       iss_geral: parametros.iss_percentual ?? 2.50,
       salario_minimo_base: SALARIO_MINIMO,
-      seguro_vida_valor: (parametros as any).seguro_vida_valor ?? 4.12,
+      seguro_vida_valor: (parametros as any).seguro_vida_valor ?? 4.15,
       rateio_percentual: parametros.rateio_percentual ?? 3.00,
       cota_parte_integracao: (parametros as any).cota_parte_integracao ?? 10.00,
       inss_teto: (parametros as any).inss_teto ?? 8475.55,

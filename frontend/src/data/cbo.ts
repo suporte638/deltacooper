@@ -1,3 +1,5 @@
+import { CARGOS_DELTACOOPER } from './cargosDeltacooper';
+
 export interface CboItem {
   codigo: string;
   titulo: string;
@@ -6,6 +8,9 @@ export interface CboItem {
 }
 
 export const LISTA_CBO_BRASIL: CboItem[] = [
+  // ── Atividades DELTACOOPER (lista oficial do cliente — logística) ──
+  ...CARGOS_DELTACOOPER.map((c) => ({ codigo: c.cbo, titulo: c.titulo, categoria: 'Logística (DELTACOOPER)' })),
+
   // ── Enfermagem & Técnicos de Saúde ──
   { codigo: '3222-05', titulo: 'Técnico de enfermagem', categoria: 'Enfermagem', sinonimos: ['Tec enfermagem', 'Tec. enfermagem', 'Técnico em enfermagem'] },
   { codigo: '3222-10', titulo: 'Técnico de enfermagem de terapia intensiva', categoria: 'Enfermagem', sinonimos: ['Tec enfermagem UTI', 'UTI'] },
@@ -148,9 +153,6 @@ export const LISTA_CBO_BRASIL: CboItem[] = [
   { codigo: '4110-10', titulo: 'Assistente administrativo', categoria: 'Administrativo', sinonimos: ['Assistente adm', 'Auxiliar de faturamento'] },
   { codigo: '4110-05', titulo: 'Auxiliar de escritório / administrativo', categoria: 'Administrativo', sinonimos: ['Auxiliar administrativo', 'Aux. administrativo'] },
   { codigo: '4142-15', titulo: 'Faturista hospitalar / de convênios', categoria: 'Administrativo', sinonimos: ['Faturista', 'Faturamento hospitalar'] },
-  { codigo: '4141-05', titulo: 'Almoxarife hospitalar / estoquista', categoria: 'Logística & Suprimentos', sinonimos: ['Almoxarife', 'Estoquista'] },
-  { codigo: '4141-10', titulo: 'Armazenista', categoria: 'Logística & Suprimentos' },
-  { codigo: '4141-20', titulo: 'Conferente de carga e descarga', categoria: 'Logística & Suprimentos' },
   { codigo: '4121-10', titulo: 'Digitador / Operador de dados', categoria: 'Administrativo', sinonimos: ['Digitador'] },
   { codigo: '4122-05', titulo: 'Contínuo / Office-boy', categoria: 'Administrativo' },
   { codigo: '4131-10', titulo: 'Auxiliar de contabilidade', categoria: 'Financeiro' },
@@ -180,11 +182,9 @@ export const LISTA_CBO_BRASIL: CboItem[] = [
   { codigo: '4211-25', titulo: 'Operador de caixa', categoria: 'Atendimento' },
 
   // ── Transporte & Condução ──
-  { codigo: '7823-10', titulo: 'Motorista de ambulância', categoria: 'Transporte', sinonimos: ['Condutor de ambulância', 'Motorista socorrista'] },
   { codigo: '7823-05', titulo: 'Motorista de furgão ou veículo leve', categoria: 'Transporte', sinonimos: ['Motorista'] },
   { codigo: '7823-20', titulo: 'Motorista de táxi / aplicativo', categoria: 'Transporte' },
   { codigo: '7824-05', titulo: 'Motorista de ônibus urbano', categoria: 'Transporte' },
-  { codigo: '7825-10', titulo: 'Motorista de caminhão (rotas regionais e internacionais)', categoria: 'Transporte' },
   { codigo: '5199-35', titulo: 'Manobrista', categoria: 'Transporte' },
 
   // ── Portaria, Vigilância, Segurança e Manutenção ──

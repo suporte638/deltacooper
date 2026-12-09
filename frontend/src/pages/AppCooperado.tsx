@@ -81,6 +81,7 @@ import {
   IconMapPin,
   IconDollar,
 } from '../components/Icons';
+import { USA_ESCALAS } from '../config/regrasDeltacooper';
 
 const IconCar: React.FC<{ size?: number; style?: React.CSSProperties }> = ({ size = 20, style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
@@ -1012,7 +1013,7 @@ export const AppCooperado: React.FC = () => {
         return;
       }
       // Sem escala lançada: marcações bloqueadas
-      const janela = janelaEntrada(new Date(), dados.escalasPrevistas ?? [], null, { exigirEscala: true });
+      const janela = janelaEntrada(new Date(), dados.escalasPrevistas ?? [], null, { exigirEscala: USA_ESCALAS });
       if (janela.semEscala) {
         emitirAlertaSonoro('erro');
         alert('Você não possui escala lançada para este período. As marcações ficam bloqueadas até a escala ser cadastrada. Procure a escalista ou a supervisão.');
@@ -1256,7 +1257,7 @@ export const AppCooperado: React.FC = () => {
   // Entrada: até 15 min antes do plantão previsto · Saída: após 1h de jornada ·
   // Refeição e Pausa: só aparecem com a jornada iniciada e não ficam abertas ao mesmo tempo.
   const janelaEntradaAtual = useMemo(
-    () => janelaEntrada(horaAtual, dados?.escalasPrevistas ?? [], null, { exigirEscala: true }),
+    () => janelaEntrada(horaAtual, dados?.escalasPrevistas ?? [], null, { exigirEscala: USA_ESCALAS }),
     [horaAtual, dados]
   );
   const msParaFinalizar = jornadaIniciada && !jornadaFinalizada ? msParaLiberarFimJornada(jornadaIniciada.timestampDispositivo, horaAtual) : 0;
@@ -2528,7 +2529,7 @@ export const AppCooperado: React.FC = () => {
               ABA 2: VAGAS & ESCALAS ATIVAS
              ═════════════════════════════════════════════════════════════════════ */}
           {/* Escalas do cooperado: somente leitura (histórico e futuras) */}
-          {abaAtiva === 'escalas' && token && <EscalasCooperadoApp token={token} />}
+          {USA_ESCALAS && abaAtiva === 'escalas' && token && <EscalasCooperadoApp token={token} />}
 
           {abaAtiva === 'vaga' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -3085,12 +3086,13 @@ export const AppCooperado: React.FC = () => {
         <nav style={{
           position: 'fixed', bottom: 0, left: '50%', transform: 'translateX(-50%)',
           width: '100%', maxWidth: 480, background: '#ffffff', borderTop: '1px solid #e5e7eb',
-          display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', zIndex: 1000,
+          display: 'grid', gridTemplateColumns: `repeat(${USA_ESCALAS ? 6 : 5}, 1fr)`, zIndex: 1000,
           padding: '6px 0 max(8px, env(safe-area-inset-bottom, 8px))', boxShadow: '0 -4px 16px rgba(0,0,0,0.06)'
         }}>
           {[
             { id: 'ponto', label: 'Ponto', Icon: IconClock },
-            { id: 'escalas', label: 'Escalas', Icon: IconCalendar },
+            // DELTACOOPER não usa Escalas: o cooperado aponta sem escala cadastrada
+            ...(USA_ESCALAS ? [{ id: 'escalas', label: 'Escalas', Icon: IconCalendar }] : []),
             { id: 'vaga', label: 'Vagas', Icon: IconBriefcase },
             { id: 'dados', label: 'Meus Dados', Icon: IconUser },
             { id: 'documentos', label: 'Documentos', Icon: IconFile },

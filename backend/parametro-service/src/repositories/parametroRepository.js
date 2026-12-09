@@ -1,4 +1,5 @@
 import { pool } from '../config/database.js';
+import { CBO_POR_CARGO, obterCboCargoDeltacooper } from '../../../shared/src/cargosDeltacooper.js';
 
 // ── Feriados nacionais brasileiros (2025-2026) ─────────────────────────────────
 const FERIADOS = new Set([
@@ -66,37 +67,11 @@ export function gerarDatasAgenda(tipoEscala = 'plantao', dataInicio) {
   return datas;
 }
 
-export const CBO_PADRAO = {
-  'AUXILIAR DE ENFERMAGEM': '3222-30',
-  'AUXILIAR DE FARMACIA': '5211-30',
-  'CLINICO GERAL': '2251-25',
-  'CUIDADOR': '5162-10',
-  'CUIDADOR DE IDOSOS': '5162-10',
-  'ENFERMEIRO(A)': '2235-05',
-  'ENFERMEIRO(A) ADMINSTRATIVO': '2235-05',
-  'ENFERMEIRO VISITADOR': '2235-05',
-  'FISIOTERAPEUTA': '2236-05',
-  'FONOAUDIOLOGO': '2238-10',
-  'INSTRUMENTADOR CIRURGICO': '3222-25',
-  'MAQUEIRO': '5152-25',
-  'NUTRICIONISTA': '2237-10',
-  'PSICOLOGO': '2515-10',
-  'TECNICO DE ENFERMAGEM': '3222-05',
-  'TECNICO NUTRICAO': '3252-10',
-  'TERAPEUTA OCUPACIONAL': '2239-05',
-  'AUXILIAR DE METODOS GRAFICOS': '3241-15',
-  'TECNOLOGO OFTALMICO': '3223-05',
-  'TECNICO DE ENFERMAGEM - NOTURNO': '3222-05',
-};
+// CBOs oficiais das atividades da DELTACOOPER (lista única em shared/src/cargosDeltacooper.js)
+export const CBO_PADRAO = CBO_POR_CARGO;
 
 export function obterCboPorCargo(cargo) {
-  if (!cargo) return null;
-  const upper = cargo.toUpperCase().trim();
-  if (CBO_PADRAO[upper]) return CBO_PADRAO[upper];
-  for (const [k, v] of Object.entries(CBO_PADRAO)) {
-    if (upper.includes(k) || k.includes(upper)) return v;
-  }
-  return null;
+  return obterCboCargoDeltacooper(cargo);
 }
 
 // Garante colunas de CBO, Faturamento, Fechamento, Perfil e RA no banco
