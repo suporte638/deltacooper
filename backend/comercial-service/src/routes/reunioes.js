@@ -159,6 +159,17 @@ router.patch('/reunioes/:id', podeAlterarStatus, async (req, res) => {
   try {
     const reuniao = await buscarReuniaoPorId(req.params.id);
     if (!reuniao) return res.status(404).json({ erro: 'Reunião não encontrada.' });
+    // Agenda integrada: reativar um compromisso cancelado/realizado não pode criar conflito de horário
+    const livres = ['cancelada', 'realizada'];
+    if (status && !livres.includes(status) && livres.includes(reuniao.status)) {
+      const conflito = await verificarConflitoAgenda({
+        dataHora: reuniao.data_hora,
+        empresaId: reuniao.empresa_id,
+        agendadoPorId: reuniao.agendado_por_id,
+        ignorarReuniaoId: reuniao.id,
+      });
+      if (conflito) return res.status(409).json({ erro: conflito.mensagem, conflito: true });
+    }
     if (status) {
       await atualizarStatusReuniao(req.params.id, status);
     }
