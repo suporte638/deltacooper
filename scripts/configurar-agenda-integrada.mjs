@@ -9,6 +9,8 @@
  * Uso (no terminal, fora do Claude, porque o `vercel link` pode fazer perguntas):
  *   node scripts/configurar-agenda-integrada.mjs              → grava em Production na Vercel
  *   node scripts/configurar-agenda-integrada.mjs --mostrar    → só imprime os valores para colar no painel
+ *   --ambientes=production,preview   → ambientes da Vercel (padrão: production)
+ *   --so=deltacooper,goldcooper      → grava só nestas pastas (padrão: as três)
  *
  * Depois de gravar, faça um novo deploy (Redeploy) de cada projeto para a variável valer.
  */
@@ -25,6 +27,9 @@ const COOPS = [
 ];
 const VARIAVEL = 'AGENDA_COOPERATIVAS_INTEGRADAS';
 const soMostrar = process.argv.includes('--mostrar');
+const argumento = (nome) => process.argv.find((a) => a.startsWith(`--${nome}=`))?.split('=')[1];
+const AMBIENTES = (argumento('ambientes') || 'production').split(',').filter(Boolean);
+const SO = argumento('so')?.split(',').filter(Boolean);
 
 function lerEnv(pasta) {
   const arquivo = join(BASE, pasta, '.env');
@@ -56,6 +61,7 @@ const vercel = (args, opcoes = {}) => execFileSync('npx', ['--yes', 'vercel', ..
 for (const c of acessos) {
   const valor = JSON.stringify(acessos.filter((o) => o.pasta !== c.pasta).map((o) => o.acesso));
   const dir = join(BASE, c.pasta);
+  if (SO && !SO.includes(c.pasta)) continue;
 
   if (soMostrar) {
     console.log(`\n=== ${c.nome} (${dir})\n${VARIAVEL}=${valor}`);
@@ -67,8 +73,11 @@ for (const c of acessos) {
     console.log('Projeto ainda não vinculado à Vercel nesta pasta: escolha o projeto da cooperativa.');
     vercel(['link', '--cwd', dir]);
   }
-  // Remove o valor anterior, se houver (ignora erro quando ainda não existe)
-  try { vercel(['env', 'rm', VARIAVEL, 'production', '--yes', '--cwd', dir], { stdio: ['ignore', 'ignore', 'ignore'] }); } catch { /* não existia */ }
-  vercel(['env', 'add', VARIAVEL, 'production', '--cwd', dir], { input: valor, stdio: ['pipe', 'inherit', 'inherit'] });
-  console.log(`${VARIAVEL} gravada em Production. Faça o Redeploy de ${c.nome}.`);
+  for (const ambiente of AMBIENTES) {
+    // Remove o valor anterior, se houver (ignora erro quando ainda não existe)
+    try { vercel(['env', 'rm', VARIAVEL, ambiente, '--yes', '--cwd', dir], { stdio: ['ignore', 'ignore', 'ignore'] }); } catch { /* não existia */ }
+    vercel(['env', 'add', VARIAVEL, ambiente, '--cwd', dir], { input: valor, stdio: ['pipe', 'inherit', 'inherit'] });
+    console.log(`${VARIAVEL} gravada em ${ambiente}.`);
+  }
+  console.log(`Faça o Redeploy de ${c.nome}.`);
 }
