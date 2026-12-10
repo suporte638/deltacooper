@@ -1441,13 +1441,6 @@ ${rodape(pi + 2)}
             {!carregando && empresasFiltradas.length === 0 && (
               <div style={{ padding: 20, fontSize: 13, color: '#aaa', textAlign: 'center' }}>
                 Nenhuma empresa encontrada.
-                {/* Mesma regra do ATESA: a empresa só chega ao Parâmetro depois do "Negócio fechado" no Painel Executivo */}
-                {empresas.length === 0 && !busca && !filtroStatus && (
-                  <div style={{ marginTop: 8, fontSize: 12, color: '#888', lineHeight: 1.5 }}>
-                    A empresa aparece aqui (com o status do cadastro, ex.: Primeiro Contato) depois que o executivo
-                    registra o contato com <strong>Negócio fechado</strong> no Painel Executivo.
-                  </div>
-                )}
               </div>
             )}
           </div>

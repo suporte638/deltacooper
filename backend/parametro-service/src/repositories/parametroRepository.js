@@ -155,13 +155,7 @@ async function registrarLog(conexaoOuDados, dadosSeHouver = null) {
 
 // ── Empresas (listagem para o módulo parâmetro) ───────────────────────────────
 
-// O cliente só entra no Parâmetro depois que o executivo registra "Negócio fechado"
-// (Painel Executivo → cliente → Trabalho → Status do negócio).
-const SQL_NEGOCIO_FECHADO = `EXISTS (
-  SELECT 1 FROM trabalhos t
-  JOIN contatos_trabalho ct ON ct.trabalho_id = t.id
-  WHERE t.empresa_id = e.id AND ct.status_negocio = 'negocio_fechado'
-)`;
+// Antes (ATESA) só empresas com "Negócio fechado" entravam no Parâmetro; na DELTACOOPER entram todas as cadastradas.
 // Status cadastrados como "Ativo", "Cliente ativo", "Contrato Ativo"...
 const SQL_STATUS_ATIVO = `(LOWER(e.status) LIKE '%ativo%' AND LOWER(e.status) NOT LIKE '%inativo%')`;
 
@@ -173,7 +167,9 @@ export async function listarEmpresasParametro({ somenteAtivos = false } = {}) {
             SUM(CASE WHEN pu.ativa = 1 THEN 1 ELSE 0 END) AS unidades_ativas
      FROM empresas e
      LEFT JOIN parametro_unidades pu ON pu.empresa_id = e.id
-     WHERE ${SQL_NEGOCIO_FECHADO}
+     -- DELTACOOPER (QA 2026-12-10): toda empresa cadastrada aparece no Parâmetro, com o status do cadastro
+     -- (ex.: Primeiro Contato), sem exigir "Negócio fechado" no Painel Executivo
+     WHERE 1 = 1
        ${somenteAtivos ? `AND ${SQL_STATUS_ATIVO}` : ''}
      GROUP BY e.id
      ORDER BY e.nome_empresa ASC`
@@ -184,7 +180,7 @@ export async function listarEmpresasParametro({ somenteAtivos = false } = {}) {
 export async function empresaVisivelNoParametro(empresaId, { somenteAtivos = false } = {}) {
   const [[linha]] = await pool.query(
     `SELECT e.id FROM empresas e
-     WHERE e.id = ? AND ${SQL_NEGOCIO_FECHADO}
+     WHERE e.id = ?
        ${somenteAtivos ? `AND ${SQL_STATUS_ATIVO}` : ''}`,
     [empresaId]
   );
