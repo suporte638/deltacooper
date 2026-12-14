@@ -28,6 +28,7 @@ const TIPOS_VALIDOS = [
   'suporte',
   // A DELTACOOPER não usa o tipo Escalista (sem Escalas)
   ...(USA_ESCALAS ? ['escalista'] : []),
+  'juridico',
 ];
 
 const router = Router();
