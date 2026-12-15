@@ -640,6 +640,13 @@ export const MonitoramentoCooperadoDetalhe: React.FC<Props> = ({ candidatoId, on
                 >
                   - Desconto de Horas
                 </button>
+                <button
+                  type="button"
+                  className="btn-action-view"
+                  onClick={() => showToast('Configuração de horário em breve.', 'info')}
+                >
+                  Configurar Horário
+                </button>
               </div>
             )}
           </div>
