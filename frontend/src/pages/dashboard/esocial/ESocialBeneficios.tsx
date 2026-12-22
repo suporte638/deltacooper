@@ -632,7 +632,7 @@ export const SecaoConfig: React.FC<{ config: ConfigESocial; certificado: Situaca
       <div className="form-row">
         {campo('fpas', 'FPAS (3 dígitos)')}
         {campo('cod_tercs', 'Código de terceiros (4 dígitos)')}
-        {campo('nat_rubr_remuneracao', 'Natureza da rubrica de remuneração', 'Tabela 03 do eSocial (padrão 1000)')}
+        {campo('nat_rubr_remuneracao', 'Natureza da rubrica de remuneração', 'Tabela 03 do eSocial (padrão 3520, remuneração de cooperado)')}
       </div>
 
       {erro && <div className="form-erro">{erro}</div>}
