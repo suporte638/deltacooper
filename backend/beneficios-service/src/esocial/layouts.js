@@ -444,7 +444,7 @@ export function montarS1298({ cfg, competencia, id }) {
  */
 export function rubricasDaConfiguracao(cfg) {
   return [
-    { codRubr: texto(cfg.rubrica_remuneracao), dscRubr: 'ATO COOPERATIVO', natRubr: texto(cfg.nat_rubr_remuneracao) || '1000', tpRubr: 1, codIncCP: '11', codIncIRRF: '11', codIncFGTS: '00' },
+    { codRubr: texto(cfg.rubrica_remuneracao), dscRubr: 'ATO COOPERATIVO', natRubr: texto(cfg.nat_rubr_remuneracao) || '3520', tpRubr: 1, codIncCP: '11', codIncIRRF: '11', codIncFGTS: '00' },
     { codRubr: texto(cfg.rubrica_inss), dscRubr: 'DESC. INSS - LEI 10.666/03', natRubr: '9201', tpRubr: 2, codIncCP: '31', codIncIRRF: '41', codIncFGTS: '00' },
     { codRubr: texto(cfg.rubrica_irrf), dscRubr: 'IRPF', natRubr: '9203', tpRubr: 2, codIncCP: '00', codIncIRRF: '31', codIncFGTS: '00' },
   ].filter((r) => r.codRubr);
