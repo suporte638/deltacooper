@@ -118,7 +118,7 @@ async function gerarImagemTermoMetLife(
 
       // Linha 2: Estipulante / Subestipulante
       ctx.font = '600 20px "Segoe UI", Arial, sans-serif';
-      const estipulante = `COOPERATIVA DE TRABALHO DELTACOOPER - CNPJ: [CNPJ DELTACOOPER]`;
+      const estipulante = `COOPERATIVA DE TRABALHO DELTACOOPER - CNPJ: 04.113.194/0001-92`;
       ctx.fillText(estipulante, 440, 336);
 
       // Linha 3: Nº de Apólice

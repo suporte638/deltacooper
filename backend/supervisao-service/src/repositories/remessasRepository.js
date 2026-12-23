@@ -16,6 +16,7 @@ import { validarDadosBancarios, cnpjValido } from './dadosBancarios.js';
 import * as itau from './bancos/itauSispag.js';
 import * as febraban from './bancos/febraban240.js';
 import { confirmarPagamentoConn, rejeitarPagamentoConn } from './pagamentosCooperadosRepository.js';
+import { CONTAS_PAGADORAS_SUGERIDAS } from '../../../shared/src/regrasDeltacooper.js';
 
 export const MODALIDADES = ['credito_conta', 'ted', 'pix'];
 
@@ -64,7 +65,10 @@ export async function obterContaPagadora(banco) {
   await garantirEstruturaPagamentos();
   const [[c]] = await pool.query(`SELECT * FROM financeiro_contas_pagadoras WHERE banco_codigo = ?`, [String(banco)]);
   const g = GERADORES[String(banco)];
-  return { conta: c ?? null, problemas: g ? g.problemasConta(c) : [], tiposPagamento: g?.tiposPagamento ?? {}, bancos: infoBancosRemessa() };
+  // Sem cadastro salvo: devolve os dados informados pela cooperativa só para pré-preencher a tela (sugerida = true);
+  // os problemas continuam apontando "não cadastrada" até alguém conferir e salvar.
+  const sugestao = !c && CONTAS_PAGADORAS_SUGERIDAS[String(banco)] ? { banco_codigo: String(banco), ...CONTAS_PAGADORAS_SUGERIDAS[String(banco)] } : null;
+  return { conta: c ?? sugestao, sugerida: !c && !!sugestao, problemas: g ? g.problemasConta(c) : [], tiposPagamento: g?.tiposPagamento ?? {}, bancos: infoBancosRemessa() };
 }
 
 export async function salvarContaPagadora(banco, d = {}, usuario) {

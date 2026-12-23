@@ -147,27 +147,28 @@ async function criarTabelas() {
 // ── Configuração ──────────────────────────────────────────────────────────────
 
 /**
- * Padrões herdados do sistema da ATESA (confirmar com a contabilidade da DELTACOOPER): categoria 731 e rubricas
- * da tabela FOL — 1010 ATO COOPERATIVO (remuneração), 3100 DESC. INSS - LEI 10.666/03 e 3500 IRPF.
+ * DELTACOOPER: CNPJ 04.113.194/0001-92 (informado pelo Caio em 2026-12-22). Demais padrões herdados do sistema da
+ * ATESA (confirmar com a contabilidade da DELTACOOPER): categoria 731 e rubricas da tabela FOL — 1010 ATO COOPERATIVO (remuneração), 3100 DESC. INSS - LEI 10.666/03 e 3500 IRPF.
  * Valem enquanto o campo não for gravado na configuração (o que estiver salvo prevalece).
  * O código da lotação tributária (S-1020) ainda não foi informado.
  */
 export const CONFIG_PADRAO_DELTACOOPER = Object.freeze({
-  nr_insc_empregador: '', // TODO: CNPJ da DELTACOOPER (somente dígitos)
-  cnpj_estab: '', // TODO: CNPJ do estabelecimento da DELTACOOPER
+  nr_insc_empregador: '04113194000192',
+  cnpj_estab: '04113194000192',
   cod_categ: '731',
   ide_tab_rubr: 'FOL',
   rubrica_remuneracao: '1010',
   rubrica_inss: '3100',
   rubrica_irrf: '3500',
   // Cadastros de tabela: cooperativa de trabalho = PJ em geral (99) com indCoop 1.
-  // Natureza da rubrica 1010 a confirmar com a contabilidade.
+  // Natureza da rubrica 1010: 3520 (remuneração de cooperado), o padrão já usado no eSocial do grupo
+  // (Caio, 2026-12-22: "pode manter o mesmo padrão usado atualmente").
   class_trib: '99',
   ind_coop: '1',
-  nat_rubr_remuneracao: '1000',
+  nat_rubr_remuneracao: '3520',
 });
 
-// Enquanto a DELTACOOPER homologa (testes da Edilene), o sistema só fala com a Produção Restrita (ambiente 2).
+// Enquanto a DELTACOOPER homologa (testes da Edilaine), o sistema só fala com a Produção Restrita (ambiente 2).
 // Produção (1) só com ESOCIAL_LIBERAR_PRODUCAO=true no ambiente — nunca pela tela.
 export const AMBIENTE_TESTE = 2;
 export function producaoLiberada() {
@@ -700,5 +701,50 @@ export async function comTrava(nome, fn) {
     }
   } finally {
     conn.release();
+  }
+}
+
+// ── Remunerações a partir do Financeiro (repasse pela apuração do faturamento, 2026-12-22) ──
+export async function repassesPagosDaCompetencia(competencia) {
+  try {
+    const [linhas] = await pool.query(
+      `SELECT p.id, p.codigo, p.candidato_id, c.nome, p.valor_liquido, DATE_FORMAT(p.data_pagamento, '%Y-%m-%d') AS data_pagamento,
+              COALESCE(SUM(CASE WHEN l.tipo = 'credito' AND l.rubrica LIKE '1%' THEN l.valor END), 0) AS bruto,
+              COALESCE(SUM(CASE WHEN l.tipo = 'debito' AND l.categoria = 'inss' THEN l.valor END), 0) AS inss,
+              COALESCE(SUM(CASE WHEN l.tipo = 'debito' AND l.categoria = 'irrf' THEN l.valor END), 0) AS irrf
+         FROM cooperado_pagamentos p
+         JOIN ra_candidatos c ON c.id = p.candidato_id
+         LEFT JOIN cooperado_lancamentos l ON l.pagamento_id = p.id AND l.situacao <> 'cancelado'
+        WHERE p.competencia = ? AND p.tipo = 'repasse' AND p.situacao = 'pago'
+        GROUP BY p.id, p.codigo, p.candidato_id, c.nome, p.valor_liquido, p.data_pagamento`,
+      [competencia]
+    );
+    // Um cooperado pode ter mais de um pagamento na competência: soma tudo
+    const porCand = new Map();
+    for (const l of linhas) {
+      const a = porCand.get(l.candidato_id) || { candidato_id: l.candidato_id, nome: l.nome, bruto: 0, inss: 0, irrf: 0, liquido: 0, data_pagamento: l.data_pagamento };
+      a.bruto += Number(l.bruto); a.inss += Number(l.inss); a.irrf += Number(l.irrf); a.liquido += Number(l.valor_liquido);
+      if (l.data_pagamento > a.data_pagamento) a.data_pagamento = l.data_pagamento;
+      porCand.set(l.candidato_id, a);
+    }
+    const r2 = (n) => Math.round(n * 100) / 100;
+    return [...porCand.values()].map((a) => ({ ...a, bruto: r2(a.bruto), inss: r2(a.inss), irrf: r2(a.irrf), liquido: r2(a.liquido) }));
+  } catch (err) {
+    if (err?.code === 'ER_NO_SUCH_TABLE' || err?.code === 'ER_BAD_FIELD_ERROR') return [];
+    throw err;
+  }
+}
+
+export async function repassesNaoPagosDaCompetencia(competencia) {
+  try {
+    const [linhas] = await pool.query(
+      `SELECT p.codigo, p.situacao, c.nome FROM cooperado_pagamentos p JOIN ra_candidatos c ON c.id = p.candidato_id
+        WHERE p.competencia = ? AND p.tipo = 'repasse' AND p.situacao NOT IN ('pago', 'cancelado') ORDER BY c.nome`,
+      [competencia]
+    );
+    return linhas;
+  } catch (err) {
+    if (err?.code === 'ER_NO_SUCH_TABLE') return [];
+    throw err;
   }
 }
