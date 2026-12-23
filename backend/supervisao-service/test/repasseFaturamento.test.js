@@ -1,4 +1,4 @@
-// Repasse aos cooperados pela apuração do faturamento (respostas da ATESA, 2026-12-22)
+// Repasse aos cooperados pela apuração do faturamento (respostas da DELTACOOPER, 2026-12-22)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lancamentosDoItemFaturamento, calcularPendencias, proximaCompetencia } from '../src/repositories/pagamentosCooperadosRepository.js';

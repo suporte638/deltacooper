@@ -166,7 +166,7 @@ describe('vaga que recebe por hora (HSM, 2026-12-22)', () => {
   });
 });
 
-describe('regras confirmadas pela ATESA (2026-12-22)', () => {
+describe('regras confirmadas pela DELTACOOPER (2026-12-22)', () => {
   // Valor da hora do plantão de 12 h: (172 + 21,6133) ÷ 12 = 16,1344
   it('hora excedente 100% = 2× o valor da hora', () => {
     const v = calcularLinhaValores(linha({ hora_excedente_100: 2 }), vaga(), params());

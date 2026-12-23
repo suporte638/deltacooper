@@ -4,7 +4,7 @@
 // Regras (padrão do sistema; os percentuais vêm do Parâmetro e de Taxas e Impostos):
 //  • Vaga que recebe por HORA: remuneração, insalubridade e ad. noturno (R$/h) × horas trabalhadas
 //    (ad. noturno × horas noturnas); as horas além da escala já estão nas horas trabalhadas,
-//    então não há hora excedente à parte (dobras pagas pelo valor da hora — a confirmar com a ATESA).
+//    então não há hora excedente à parte (dobras pagas pelo valor da hora — a confirmar com a DELTACOOPER).
 //  • Plantão/12x36: remuneração por plantão; Procedimento: por dia trabalhado;
 //    Mensal: salário proporcional aos dias da alocação no mês, menos as horas de falta (÷ 220 h).
 //  • Insalubridade: o valor (R$) informado na vaga do Parâmetro × quantidade; sem valor informado, sobre o
@@ -19,7 +19,7 @@
 //    hora excedente 100% (lançada pela Supervisão) = valor da hora × 2.
 //  • DSR/Folga (status da aba Ajuste): cada dia vale uma unidade (plantão ou dia) de remuneração +
 //    insalubridade; na vaga por hora, as horas da jornada da vaga; na mensal já estão no salário.
-//    Falta ("Não exerceu atividade") e licenças não geram valor nem desconto (ATESA, 2026-12-22).
+//    Falta ("Não exerceu atividade") e licenças não geram valor nem desconto (DELTACOOPER, 2026-12-22).
 //  • VR/VT = valor/dia do Parâmetro × plantões (ou dias trabalhados).
 //  • Ajuda de custo = valor (R$) da vaga × quantidade. Como VR/VT, fica fora dos serviços (sem DAR e sem IR).
 //  • Serviços prestados = remuneração + insalubridade + periculosidade + ad. noturno + horas excedentes + DSR/folga.

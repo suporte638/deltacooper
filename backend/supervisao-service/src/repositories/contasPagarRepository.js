@@ -243,7 +243,7 @@ export async function aprovarConta(id, usuario) {
   return emTransacao(async (conn) => {
     const c = await carregarConta(conn, id);
     if (c.situacao !== 'aguardando_aprovacao') throw erro(409, `Conta "${c.situacao}".`);
-    // ATESA (2026-12-22): quem cadastra não aprova o próprio lançamento
+    // DELTACOOPER (2026-12-22): quem cadastra não aprova o próprio lançamento
     if (c.criado_por_id && Number(c.criado_por_id) === Number(usuario.id)) {
       throw erro(403, 'Quem cadastrou a conta não pode aprová-la: a aprovação deve ser feita por outra pessoa (diretoria administrativa).');
     }

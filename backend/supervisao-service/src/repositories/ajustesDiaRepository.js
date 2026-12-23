@@ -2,7 +2,7 @@
 // Pedido do cliente: tela para ajustar vários cooperados e dias de uma vez (folga, licença, DSR...),
 // sem mexer no layout da aba Apontamentos. Cada cooperado tem no máximo um status por dia; aplicar de
 // novo substitui, remover volta o dia ao normal. Toda mudança fica no histórico com autor e perfil.
-// Efeito nos valores (regra da ATESA, 2026-12-22), aplicado na planilha de faturamento:
+// Efeito nos valores (regra da DELTACOOPER, 2026-12-22), aplicado na planilha de faturamento:
 //  DSR e Folga entram no cálculo; Falta = "Não exerceu atividade", sem desconto; licenças não entram
 //  no cálculo nem geram desconto; os demais status não mudam valores.
 import { pool } from '../config/database.js';

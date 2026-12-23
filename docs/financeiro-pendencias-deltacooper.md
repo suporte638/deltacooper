@@ -68,3 +68,31 @@ Ver `docs/nfse-integracao-viabilidade.md` e as pendências listadas na entrega a
     falta importação de extrato e leiaute.
 24. **Competência de referência.** Faturado, cobrado e recebido seguem a competência do processo; repasses, a do pagamento;
     contas a pagar, a competência informada. Confirmar se a contabilidade usa regime de competência ou de caixa.
+
+## Respostas do Caio (22/12/2026) aplicadas na Deltacooper
+
+Mesmas regras implementadas na ATESA (código portado), com os dados próprios da Deltacooper:
+
+| Ponto | Resposta | No sistema |
+|---|---|---|
+| CNPJ | 04.113.194/0001-92 | eSocial (empregador e estabelecimento), ficha de adesão e termo do Portal do Cooperado |
+| Natureza da rubrica 1010 | Manter o padrão atual (3520) | Padrão 3520 no S-1010 |
+| Conta pagadora Itaú | Ag 0355, C/C 99641-4; TED pelo SISPAG 20 (Fornecedores); sem PIX | Pré-preenchida em Pagamentos → Conta pagadora (vale depois de conferida e salva) |
+| Sicredi | Convênio 7UDA | Pré-preenchido; **faltam agência e conta** |
+| Bradesco / Santander | Sem convênio; a Deltacooper não tem serviço de arquivo no Santander | Sem conta pagadora (remessa sai como planilha de conferência) |
+| Extratos | OFX para todos os bancos | Financeiro → Extratos (OFX), com conciliação |
+| Retorno de cobrança | Itaú e Bradesco, CNAB 240 | Leitura T/U; homologação pendente (arquivo real de retorno) |
+| Juros e multa | Automáticos na baixa, com opção de isentar | Percentuais em Taxas e Impostos (em branco = nada cobrado) |
+| NFS-e cancelar/substituir | Gestor financeiro | Item restrito "Gestor financeiro: cancelar e substituir NFS-e" |
+| Fonte do repasse | Apuração do faturamento | Créditos por rubrica a partir dos processos aprovados |
+| Descontos % | Sobre as rubricas 1xxx | INSS, seguro e rateio sobre 1010 + 1020 + 1021 |
+| Quota-parte | Valor por parcela, descontada quando o cooperado é faturado | Regra da Deltacooper mantida: R$ 151 em 10x (1ª R$ 16, demais R$ 15), uma por competência |
+| Saldo negativo | Vira desconto no próximo processo | Automático |
+| Adiantamento | Até 30% da remuneração; de uma vez ou parcelado | Limite 30% (acima só por exceção), 1 a 12 parcelas |
+| Contas a pagar | Quem cadastra não aprova | Bloqueado no servidor |
+| Faturamento | Ad. noturno 20% (30% em alguns clientes), hora excedente 50%/100%, D.A.R. parametrizado por cliente, DSR/Folga entram nos valores | Regras de apuração por cliente |
+| Relatórios | Modelos enviados | 7 relatórios em Relatórios Financeiros (colunas sem dado saem em branco) |
+
+**Ainda pendente para a Deltacooper:** agência e conta do Sicredi; endereço da conta pagadora; CNAE, FPAS, lotação e
+códigos de terceiros do eSocial da Deltacooper (os da ATESA não valem aqui); inscrição municipal e regras de ISS da
+NFS-e; percentuais de juros e multa; homologação das remessas e retornos com arquivos reais.

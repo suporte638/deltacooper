@@ -245,7 +245,7 @@ const PERMISSAO_RELATORIO = {
   pagamentos_cooperados: [[podeAcessarItemFinanceiro, 'financeiro.pagamentos']],
   contas_pagar: [[podeAcessarItemFinanceiro, 'financeiro.contas_pagar']],
   consolidacao: [[podeAcessarItemFinanceiro, 'financeiro.consolidacao']],
-  // Modelos da ATESA (2026-12-22)
+  // Modelos da DELTACOOPER (2026-12-22)
   modelo_contas_pagar: [[podeAcessarItemFinanceiro, 'financeiro.contas_pagar']],
   modelo_contas_receber: [REC],
   modelo_pagamentos_cooperados: [[podeAcessarItemFinanceiro, 'financeiro.pagamentos']],

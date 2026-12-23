@@ -25,3 +25,18 @@ export const DIGITOS_MATRICULA = 4;
 export function formatarMatricula(numero) {
   return String(numero).padStart(DIGITOS_MATRICULA, '0');
 }
+
+/** CNPJ da DELTACOOPER (Caio, 2026-12-22). */
+export const CNPJ_DELTACOOPER = '04113194000192';
+
+/**
+ * Contas pagadoras informadas pelo Caio (2026-12-22). Só PRÉ-PREENCHEM o cadastro da conta pagadora
+ * (Financeiro → Pagamentos → Conta pagadora): a remessa usa apenas o que for conferido e salvo na tela.
+ * - Itaú: Ag 0355, C/C 99641-4. Crédito em conta 30 (Salários); TED pelo SISPAG 20 — Fornecedores. Sem PIX por enquanto.
+ * - Sicredi: convênio 7UDA (agência e conta não informadas).
+ * - Bradesco e Santander: sem convênio (a Deltacooper não tem serviço de arquivo no Santander).
+ */
+export const CONTAS_PAGADORAS_SUGERIDAS = {
+  '341': { cnpj: CNPJ_DELTACOOPER, razao_social: 'COOPERATIVA DE TRABALHO DELTACOOPER', agencia: '0355', conta: '99641', dac: '4', tipo_pagamento: '30', tipo_pagamento_outros: '20' },
+  '748': { cnpj: CNPJ_DELTACOOPER, razao_social: 'COOPERATIVA DE TRABALHO DELTACOOPER', convenio: '7UDA', tipo_pagamento: '20', tipo_pagamento_outros: '20' },
+};

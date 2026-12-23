@@ -43,7 +43,7 @@ export const PERFIS = {
     poupanca: true, dvAgenciaFavorecido: (f) => (f.codigo_banco === '237' ? dvAgenciaBradesco(f.agencia) : ' '),
   },
   '033': {
-    // Manual "Pagamento a Fornecedores" V11.7 (jun/2026, enviado pela ATESA em 22/12/2026): mesmo leiaute (arquivo 060,
+    // Manual "Pagamento a Fornecedores" V11.7 (jun/2026, enviado pela DELTACOOPER em 22/12/2026): mesmo leiaute (arquivo 060,
     // lote 031) para crédito em conta e TED (câmara 018, finalidade 00010). Crédito em conta segue como Folha (30),
     // igual à remessa real aceita; TED usa o tipo de "outros" (padrão 20 Fornecedores).
     banco: '033', nomeBanco: 'BANCO SANTANDER BRASIL S A', rotulo: 'Santander (Fornecedores / Folha CNAB 240)',

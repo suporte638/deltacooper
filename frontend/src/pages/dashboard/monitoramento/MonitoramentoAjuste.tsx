@@ -169,14 +169,7 @@ export const MonitoramentoAjuste: React.FC = () => {
       const totais = js.map(totalTrabalhado).filter((t): t is number => t != null);
       const totalMin = totais.length ? totais.reduce((a, b) => a + b, 0) : (jornada ? totalTrabalhado(jornada) : null);
       const ultima = [...js].reverse().find((j) => j.saida) ?? jornada;
-      const previsto = horarioPrevisto(data, escalasDia, alocacoes, jornada);
-      // Regra do cliente (2026-12-14): o que passar do horário cadastrado é excedente; o que ficar abaixo, atraso
-      const dif = totalMin != null && previsto ? totalMin - previsto.minutos : null;
-      return {
-        data, jornada, ultima, extras: Math.max(0, js.length - 1), escalas: escalasDia, ajuste, totalMin, situacao, previsto,
-        excedenteMin: dif == null ? null : Math.max(0, dif),
-        atrasoMin: dif == null ? null : Math.max(0, -dif),
-      };
+      return { data, jornada, ultima, extras: Math.max(0, js.length - 1), escalas: escalasDia, ajuste, totalMin, situacao };
     });
   }, [apontamentos, ajustes, escalas, dias, hoje]);
 
@@ -388,9 +381,8 @@ export const MonitoramentoAjuste: React.FC = () => {
                     )}
                     <td>{formatarDataBR(l.data)}</td>
                     <td>{DIAS_SEMANA[dow]}</td>
-                    <td className="aj-sub aj-escala" title={l.previsto?.origem === 'vaga' ? 'Sem plantão na escala: horário cadastrado na vaga' : undefined}>
-                      {l.escalas.length ? l.escalas.map((e, i) => <div key={i}>{`${e.hora_inicio}–${e.hora_fim}`}</div>)
-                        : l.previsto ? <i>{l.previsto.texto}</i> : '—'}
+                    <td className="aj-sub aj-escala">
+                      {l.escalas.length ? l.escalas.map((e, i) => <div key={i}>{`${e.hora_inicio}–${e.hora_fim}`}</div>) : '—'}
                     </td>
                     <td>{j?.entrada ? horaDe(j.entrada) : '—'}</td>
                     <td>{ref?.ini ? horaDe(ref.ini) : '—'}</td>

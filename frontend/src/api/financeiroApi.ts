@@ -510,7 +510,7 @@ export interface ContaPagadora {
   atualizado_por_nome: string | null; atualizado_em: string | null;
 }
 export const obterContaPagadora = (banco: string) =>
-  apiGet<{ conta: ContaPagadora | null; problemas: string[]; tiposPagamento: Record<string, string>; bancos: BancoRemessa[] }>(`${FIN}/contas-pagadoras/${banco}`);
+  apiGet<{ conta: ContaPagadora | null; sugerida?: boolean; problemas: string[]; tiposPagamento: Record<string, string>; bancos: BancoRemessa[] }>(`${FIN}/contas-pagadoras/${banco}`);
 /** Bancos com leiaute de remessa CNAB 240 (Itaú, Bradesco, Santander e Sicredi). */
 export interface BancoRemessa {
   codigo: string; rotulo: string; modalidades: ('credito_conta' | 'ted' | 'pix')[]; tiposPagamento: Record<string, string>; convenio: string | null; usaAgenciaDv: boolean;

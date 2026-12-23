@@ -151,7 +151,7 @@ export const FilaPagamentos: React.FC<Props> = ({ podeExcecao, abasVisiveis, onI
   /** Conta pagadora (convênio) da cooperativa no banco escolhido. */
   const editarConta = async (codigo: string) => {
     try {
-      const { conta, tiposPagamento, bancos } = await obterContaPagadora(codigo);
+      const { conta, sugerida, tiposPagamento, bancos } = await obterContaPagadora(codigo);
       const info = bancos.find((b) => b.codigo === codigo);
       const itau = codigo === '341';
       const temTed = info?.modalidades.includes('ted') || info?.modalidades.includes('pix');
@@ -159,7 +159,8 @@ export const FilaPagamentos: React.FC<Props> = ({ podeExcecao, abasVisiveis, onI
       abrir({
         titulo: `Conta pagadora — ${info?.rotulo ?? codigo}`,
         descricao: <>Conta da cooperativa debitada nas remessas deste banco, com os dados do convênio. Agência e conta sem o dígito.
-          {' '}Modalidades do leiaute: {info?.modalidades.map((m) => MODALIDADES.find((x) => x.valor === m)?.rotulo ?? m).join(', ')}.</>,
+          {' '}Modalidades do leiaute: {info?.modalidades.map((m) => MODALIDADES.find((x) => x.valor === m)?.rotulo ?? m).join(', ')}.
+          {sugerida && <><br /><strong>Dados pré-preenchidos com o que a cooperativa informou: confira, complete e salve para usar nas remessas.</strong></>}</>,
         campos: [
           { nome: 'cnpj', rotulo: 'CNPJ da empresa pagadora', obrigatorio: true, numerico: true, formatar: soDigitos(14), largura: 'metade' },
           { nome: 'razaoSocial', rotulo: 'Nome da empresa (como no banco)', obrigatorio: true, largura: 'metade' },

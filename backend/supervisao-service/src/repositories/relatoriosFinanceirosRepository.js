@@ -7,7 +7,7 @@
 // colunas e formatos seguem o padrão do sistema até a validação com o cliente.
 import { pool } from '../config/database.js';
 import { r2, erro, garantirEstruturaPagamentos } from './financeiroComum.js';
-import { RELATORIOS_MODELO, GERADORES_MODELO } from './relatoriosModelosAtesa.js';
+import { RELATORIOS_MODELO, GERADORES_MODELO } from './relatoriosModelos.js';
 
 const COMPETENCIA = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DATA = /^\d{4}-\d{2}-\d{2}$/;

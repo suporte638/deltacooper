@@ -1,8 +1,8 @@
 // ── Juros e multa na baixa de cobranças ─────────────────────────────────────
-// Resposta da ATESA (Caio, 2026-12-22): "Juros e multa podem ser aplicados automaticamente na baixa?
+// Resposta da DELTACOOPER (Caio, 2026-12-22): "Juros e multa podem ser aplicados automaticamente na baixa?
 // SIM, MAS PRECISAMOS TER OPÇÃO DE ISENTAR".
 // Os percentuais NÃO foram informados: ficam em Taxas e Impostos (parametros_sistema), vazios/zero até
-// a ATESA definir — com zero, nada é cobrado. A forma de cálculo é a usual (A CONFIRMAR com a ATESA):
+// a DELTACOOPER definir — com zero, nada é cobrado. A forma de cálculo é a usual (A CONFIRMAR com a DELTACOOPER):
 //   multa = saldo × multa% (uma vez, se pago depois do vencimento)
 //   juros = saldo × (juros% ao mês ÷ 30) × dias de atraso (juros simples, por dia corrido)
 // O valor recebido quita primeiro os encargos e depois o saldo da cobrança.

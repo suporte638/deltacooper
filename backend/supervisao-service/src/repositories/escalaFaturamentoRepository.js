@@ -1424,7 +1424,7 @@ export async function gerarPlanilhaFaturamento({ empresaId, competencia }) {
     );
   }
 
-  // Status lançados na aba Ajuste do Monitoramento (regra da ATESA, 2026-12-22):
+  // Status lançados na aba Ajuste do Monitoramento (regra da DELTACOOPER, 2026-12-22):
   //  DSR e Folga entram no fechamento e nos valores; "Não exerceu atividade" (falta) e licenças
   //  aparecem só como contagem (não geram valor nem desconto).
   let ajustesDia = [];

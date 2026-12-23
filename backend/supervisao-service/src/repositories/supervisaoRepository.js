@@ -122,7 +122,7 @@ export async function inicializarTabelasSupervisao() {
     ).catch((e) => console.warn('[supervisao] tipo_alteracao:', e?.message));
     // Perfil de quem registrou a alteração (exibido na linha do tempo junto do nome)
     try { await pool.query(`ALTER TABLE supervisao_historico_operacao ADD COLUMN usuario_perfil VARCHAR(50) NULL AFTER usuario_nome`); } catch { /* coluna já existe */ }
-    // Hora excedente 100% (2× o valor da hora), confirmada pela ATESA em 2026-12-22
+    // Hora excedente 100% (2× o valor da hora), confirmada pela DELTACOOPER em 2026-12-22
     try {
       const [[col]] = await pool.query(
         `SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS

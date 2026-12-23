@@ -5,7 +5,7 @@
 //   → liquidado (pagamento confirmado) | cancelado. Correções de liquidados: estorno (lançamento oposto).
 //
 // Fontes: itens dos processos de faturamento aprovados (valores congelados na aprovação, por rubrica),
-// ra_descontos e ra_cotas_mensais (cadastro de descontos). Regras confirmadas pela ATESA (2026-12-22):
+// ra_descontos e ra_cotas_mensais (cadastro de descontos). Regras confirmadas pela DELTACOOPER (2026-12-22):
 // descontos % sobre as rubricas que começam com 1; quota-parte = parcela; saldo negativo vira desconto
 // no próximo processo; adiantamento até 30% da remuneração do mês, de uma vez ou parcelado.
 //
@@ -75,7 +75,7 @@ export function calcularPendencias({ cooperado, bloqueiosAtivos, dadosBancarios,
   }
   if (liquido <= 0) add('liquido_nao_positivo');
   if (bloqueiosAtivos.length) add('bloqueio_pagamento', `Bloqueio de pagamento: ${bloqueiosAtivos.map((b) => b.motivo).join(' | ')}`);
-  // Inativo/desligado com dias trabalhados faturados: a ATESA paga e depois inativa (2026-12-22)
+  // Inativo/desligado com dias trabalhados faturados: a DELTACOOPER paga e depois inativa (2026-12-22)
   if (Number(cooperado.status) !== STATUS_ATIVO && !temTrabalhoFaturado) {
     add('situacao_cadastral', `Cooperado ${ROTULO_STATUS_CADASTRO[cooperado.status] ?? `status ${cooperado.status}`} no cadastro.`);
   }
@@ -92,7 +92,7 @@ async function lancamentosExistentes(conn, chaves) {
   return new Map(rows.map((r) => [r.chave_origem, r]));
 }
 
-// Rubricas do repasse (Relação Geral de Repasse da ATESA, 2026-12-22). As que começam com 1 formam a
+// Rubricas do repasse (Relação Geral de Repasse da DELTACOOPER, 2026-12-22). As que começam com 1 formam a
 // base dos descontos percentuais do cadastro (INSS, seguro de vida, rateio).
 export const RUBRICAS_REPASSE = [
   { rubrica: '1010', categoria: 'remuneracao', descricao: 'ATO COOPERATIVO', campos: ['remuneracao', 'periculosidade', 'hora_excedente', 'hora_excedente_100', 'dsr_folga'] },
@@ -126,7 +126,7 @@ export function lancamentosDoItemFaturamento(item, valores) {
 
 /**
  * Prévia: o que a competência gera para cada cooperado e o que já foi lançado.
- * Fonte do bruto (ATESA, 2026-12-22): a apuração do faturamento — itens dos processos APROVADOS da
+ * Fonte do bruto (DELTACOOPER, 2026-12-22): a apuração do faturamento — itens dos processos APROVADOS da
  * competência, com os valores em R$ congelados na aprovação, separados por rubrica. Remuneração
  * importada do eSocial só vale para quem não tem faturamento aprovado (legado) e, no IRRF, como
  * referência a confirmar (o sistema não calcula IRRF).
@@ -231,7 +231,7 @@ export async function previaLancamentos(competencia, conn = pool) {
             descricao: parcelada ? `Quota-parte (parcela ${feitas + 1}/${total})` : 'Quota-parte', valor: r2(valorParcela) });
         }
       }
-      // "Outros descontos": depende do desconto (ATESA) — confirmados a cada competência
+      // "Outros descontos": depende do desconto (DELTACOOPER) — confirmados a cada competência
       if (Number(d.outras_valor) > 0) {
         add({ ...base, chave: `cadastro:${competencia}:${d.candidato_id}:outras`, tipo: 'debito', categoria: 'desconto_fixo', descricao: d.outras_descricao || 'Outros descontos',
           valor: r2(d.outras_valor), situacao: 'requer_confirmacao', observacao: 'Desconto do cadastro: confirme se vale nesta competência (mensal ou pontual).' });
@@ -565,7 +565,7 @@ export function proximaCompetencia(c) {
 }
 
 /**
- * Saldo negativo (ATESA, 2026-12-22): "o valor negativo automaticamente gera um desconto no próximo
+ * Saldo negativo (DELTACOOPER, 2026-12-22): "o valor negativo automaticamente gera um desconto no próximo
  * processo de recebimento". Zera o pagamento com um crédito de transferência e lança o débito no mês seguinte.
  */
 async function transferirSaldoNegativo(conn, pagamento, competencia, usuario) {
@@ -984,7 +984,7 @@ export async function solicitarDadosBancarios(pagamentoId, { mensagem } = {}, us
 }
 
 // ── Adiantamentos ───────────────────────────────────────────────────────────
-export const LIMITE_ADIANTAMENTO_PERCENTUAL = 30; // da remuneração do mês (ATESA, 2026-12-22)
+export const LIMITE_ADIANTAMENTO_PERCENTUAL = 30; // da remuneração do mês (DELTACOOPER, 2026-12-22)
 
 /**
  * Remuneração de referência para o limite do adiantamento: rubricas 1xxx já lançadas na competência
@@ -1010,7 +1010,7 @@ export async function registrarAdiantamento(dados, usuario, { podeExcecao = fals
   if (valor === null || Number.isNaN(valor) || valor <= 0) throw erro(400, 'Informe o valor do adiantamento.');
   const motivo = texto(dados.motivo, 2000);
   if (!motivo) throw erro(400, 'Informe o motivo / solicitação do adiantamento.');
-  // Desconto de uma vez ou parcelado (os dois casos existem na ATESA)
+  // Desconto de uma vez ou parcelado (os dois casos existem na DELTACOOPER)
   const parcelas = Math.trunc(Number(dados.parcelas ?? 1));
   if (!Number.isFinite(parcelas) || parcelas < 1 || parcelas > 12) throw erro(400, 'Parcelas do desconto: de 1 a 12.');
   return emTransacao(async (conn) => {
